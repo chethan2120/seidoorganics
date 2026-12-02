@@ -40,11 +40,6 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-    const main = document.getElementById("main");
-    if (!main) return;
-    main.classList.remove("page-enter");
-    void main.offsetWidth;
-    main.classList.add("page-enter");
   }, [pathname]);
   return null;
 }

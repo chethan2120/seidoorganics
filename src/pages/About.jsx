@@ -1,13 +1,40 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { articles } from "../data/journal";
 import { values } from "../data/site";
 import { useBusiness } from "../context/SettingsContext";
 import { Mast } from "../components/Mast";
-import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
-import { Standards } from "../components/Standards";
 import { Story } from "../components/Story";
-import { WhySeido } from "../components/WhySeido";
+
+function PackCollage({ children }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const phone = window.matchMedia("(max-width: 700px)");
+    if (reduce.matches) return undefined;
+    node.classList.add("is-armed");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        node.classList.add("is-open");
+        observer.disconnect();
+      },
+      { threshold: phone.matches ? 0.12 : 0.28 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="pack-collage" ref={ref}>
+      {children}
+    </div>
+  );
+}
 
 export function About() {
   const brand = useBusiness();
@@ -30,12 +57,10 @@ export function About() {
 
       <section className="about-page" id="story">
         <div className="wrap story-split">
-          <Reveal variant="left">
-            <figure>
-              <img src="/images/spices.jpg" alt="Whole and ground spices arranged on a pale wooden table" />
-            </figure>
-          </Reveal>
-          <Reveal variant="right">
+          <figure>
+            <img src="/images/spices.jpg" alt="Whole and ground spices arranged on a pale wooden table" />
+          </figure>
+          <div>
             <p className="eyebrow">Our story</p>
             <h2>Built so organic food can travel further than one kitchen.</h2>
             <div className="about-prose">
@@ -49,19 +74,17 @@ export function About() {
                 Specific farms, certificates and shipping rules are published only when they can be confirmed. Until then, the shop says so.
               </p>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section className="philosophy-essay" id="philosophy">
         <div className="wrap philosophy-split">
-          <Reveal variant="left">
-            <figure>
-              <img src="/images/flour-wheat.jpg" alt="A close view of whole wheat berries" />
-              <figcaption>Wheat, kept as grain before it is milled.</figcaption>
-            </figure>
-          </Reveal>
-          <Reveal variant="right">
+          <figure>
+            <img src="/images/flour-wheat.jpg" alt="A close view of whole wheat berries" />
+            <figcaption>Wheat, kept as grain before it is milled.</figcaption>
+          </figure>
+          <div>
             <p className="eyebrow">Our philosophy</p>
             <h2>Natural food, said plainly.</h2>
             <p>
@@ -78,37 +101,84 @@ export function About() {
                 </li>
               ))}
             </ol>
-          </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="pack-essay" id="packaging">
+        <div className="wrap">
+          <p className="eyebrow">Our packaging</p>
+          <h2>How a Seido pack could sit on the table.</h2>
+          <p className="quiet">
+            Studio studies of paper bags, pouches and a glass jar. They are not the packs on sale, and they do not carry a confirmed design. The mark on them is the real Seido logo, placed here for the photograph.
+          </p>
+          <PackCollage>
+            <figure className="pack-wide pack-shot">
+              <img src="/images/studio/pack-table.jpg" alt="Blank paper bags, a honey jar and almonds arranged on a wooden table" />
+            </figure>
+            <figure className="pack-shot pack-flour">
+              <img src="/images/studio/pack-flour.jpg" alt="A blank kraft bag beside wheat flour and wheat ears" />
+              <img className="pack-mark" src="/brand/logo-dark.png" alt="" />
+            </figure>
+            <figure className="pack-shot pack-rice">
+              <img src="/images/studio/pack-rice.jpg" alt="A blank cloth rice sack beside a bowl of rice" />
+              <img className="pack-mark" src="/brand/logo-dark.png" alt="" />
+            </figure>
+            <figure className="pack-shot">
+              <img src="/images/studio/pack-spices.jpg" alt="Three blank spice pouches with turmeric, cumin, cinnamon and pepper" />
+            </figure>
+            <figure className="pack-shot pack-jar">
+              <img src="/images/studio/pack-honey.jpg" alt="A glass jar of honey with a blank label and a wooden dipper" />
+              <img className="pack-mark" src="/brand/logo-dark.png" alt="" />
+            </figure>
+            <figure className="pack-shot pack-nuts">
+              <img src="/images/studio/pack-nuts.jpg" alt="A blank pouch of almonds and cashews on a wooden board" />
+              <img className="pack-mark" src="/brand/logo-dark.png" alt="" />
+            </figure>
+          </PackCollage>
         </div>
       </section>
 
       <Story titleId="field-title-about" />
-      <WhySeido titleId="why-title-about" />
-      <Standards />
 
       <section className="journal-home" id="journal">
         <div className="wrap">
-          <Reveal className="section-head">
+          <div className="section-head">
             <div>
               <p className="eyebrow">Journal</p>
               <h2>Notes on grains, the field and the kitchen.</h2>
             </div>
-          </Reveal>
+          </div>
           <p className="quiet">Sample notes for the journal. They are kitchen writing, not scientific reports, and they are not claims about Seido’s packs.</p>
-          <div className="magazine">
-            {posts.map((article, index) => (
-              <article className={index === 0 ? "magazine-lead" : "magazine-note"} key={article.slug}>
-                <Link to={`/journal/${article.slug}`}>
-                  <img src={article.image} alt={article.alt} loading="lazy" />
+          <div className="journal-editorial">
+            {posts[0] ? (
+              <article className="journal-lead">
+                <Link to={`/journal/${posts[0].slug}`}>
+                  <img src={posts[0].image} alt={posts[0].alt} loading="lazy" />
                   <div>
-                    <p className="eyebrow">{article.kicker}</p>
-                    <h3>{article.title}</h3>
-                    <p>{article.standfirst}</p>
+                    <p className="eyebrow">{posts[0].kicker} · {posts[0].minutes} min</p>
+                    <h3>{posts[0].title}</h3>
+                    <p>{posts[0].standfirst}</p>
                     <span className="text-link">Read more</span>
                   </div>
                 </Link>
               </article>
-            ))}
+            ) : null}
+            <div className="journal-rail">
+              {posts.slice(1).map((article) => (
+                <article key={article.slug}>
+                  <Link to={`/journal/${article.slug}`}>
+                    <img src={article.image} alt={article.alt} loading="lazy" />
+                    <div>
+                      <p className="eyebrow">{article.kicker} · {article.minutes} min</p>
+                      <h3>{article.title}</h3>
+                      <p>{article.standfirst}</p>
+                      <span className="text-link">Read more</span>
+                    </div>
+                  </Link>
+                </article>
+              ))}
+            </div>
           </div>
           <div className="about-actions">
             <Link className="btn" to="/shop">Browse the pantry</Link>
@@ -126,23 +196,23 @@ export function About() {
         </div>
       </section>
 
-      <section className="about-page">
-        <div className="wrap about-reach">
-          <div>
-            <p className="eyebrow">Speak with us</p>
-            <h2>The people on the phone.</h2>
-            <p>{brand.addressLines.join(", ")}</p>
-          </div>
-          <ul>
+      <section className="contact-people" aria-labelledby="about-people">
+        <div className="wrap">
+          <p className="eyebrow">Speak with us</p>
+          <h2 id="about-people">The people on the phone.</h2>
+          <p className="quiet">{brand.addressLines.join(", ")}</p>
+          <div className="people-grid">
             {brand.phones.map((phone) => (
-              <li key={phone.tel}>
-                <span>{phone.name}</span>
-                <a href={`tel:${phone.tel}`}>{phone.display}</a>
-              </li>
+              <a className="person-card" key={phone.tel} href={`tel:${phone.tel}`}>
+                <span>Telephone</span>
+                <strong>{phone.name}</strong>
+                <em>{phone.display}</em>
+              </a>
             ))}
+          </div>
+          <ul className="people-mail">
             {brand.emails.map((email) => (
               <li key={email}>
-                <span>Email</span>
                 <a href={`mailto:${email}`}>{email}</a>
               </li>
             ))}

@@ -1,5 +1,3 @@
-import { Reveal } from "./Reveal";
-
 const rows = [
   {
     title: "Close to the ingredient",
@@ -35,16 +33,13 @@ export function PhilosophyEssay() {
   return (
     <section className="philosophy-essay" aria-labelledby="philosophy-title">
       <div className="wrap">
-        <Reveal>
-          <p className="eyebrow">Our philosophy</p>
-          <h2 id="philosophy-title">Natural food, said plainly.</h2>
-          <p className="essay-lead">
-            Accessible organic food, chosen with care, and described only as far as the facts allow.
-          </p>
-        </Reveal>
+        <p className="eyebrow">Our philosophy</p>
+        <h2 id="philosophy-title">Natural food, said plainly.</h2>
+        <p className="essay-lead">
+          Accessible organic food, chosen with care, and described only as far as the facts allow.
+        </p>
         {rows.map((row) => (
-          <Reveal key={row.title}>
-            <article className={row.flip ? "essay-row is-flip" : "essay-row"}>
+            <article className={row.flip ? "essay-row is-flip" : "essay-row"} key={row.title}>
               <figure>
                 <img src={row.image} alt={row.alt} width="960" height="720" loading="lazy" />
               </figure>
@@ -55,7 +50,6 @@ export function PhilosophyEssay() {
                 ))}
               </div>
             </article>
-          </Reveal>
         ))}
       </div>
     </section>

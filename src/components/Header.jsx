@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -19,6 +19,8 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   const [shopMenu, setShopMenu] = useState(false);
+  const [bump, setBump] = useState(false);
+  const previousCount = useRef(count);
 
   const overlayCapable = false;
 
@@ -30,6 +32,14 @@ export function Header() {
     closeDrawer();
     setScrolled(window.scrollY > 16);
   }, [pathname, closeDrawer]);
+
+  useEffect(() => {
+    if (previousCount.current === count) return undefined;
+    previousCount.current = count;
+    setBump(true);
+    const timer = window.setTimeout(() => setBump(false), 320);
+    return () => window.clearTimeout(timer);
+  }, [count]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -84,7 +94,7 @@ export function Header() {
   const wishLabel = saved ? `Wishlist, ${saved} ${saved === 1 ? "product" : "products"}` : "Wishlist";
 
   return (
-    <header className={solid ? "site-header is-solid" : "site-header"} onMouseLeave={() => setShopMenu(false)}>
+    <header className={`site-header is-solid${scrolled ? " is-scrolled" : ""}`} onMouseLeave={() => setShopMenu(false)}>
       <div className="header-bar">
         <Link to="/" className="logo" aria-label="Seido Organics, home" onClick={onLogoClick}>
           <img src={solid ? "/brand/logo-dark.png" : "/brand/logo-light.png"} alt="" />
@@ -128,7 +138,7 @@ export function Header() {
           </Link>
           <button type="button" className="icon-tool" aria-label={cartLabel} aria-expanded={drawerOpen} onClick={openCart}>
             <IconBag />
-            {count > 0 ? <span className="count">{count}</span> : null}
+            {count > 0 ? <span className={bump ? "count is-bump" : "count"}>{count}</span> : null}
           </button>
           <button
             type="button"

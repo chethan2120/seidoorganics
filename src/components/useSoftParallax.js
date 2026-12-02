@@ -8,7 +8,7 @@ export function useSoftParallax() {
     if (!node) return undefined;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const phone = window.matchMedia("(max-width: 700px)");
-    if (reduce.matches) return undefined;
+    if (reduce.matches || phone.matches) return undefined;
 
     let frame = 0;
     const onScroll = () => {

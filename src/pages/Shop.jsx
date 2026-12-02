@@ -4,7 +4,6 @@ import { categories, getCategory } from "../data/catalogue";
 import { useCatalogue } from "../context/CatalogueContext";
 import { Mast } from "../components/Mast";
 import { ProductCard } from "../components/ProductCard";
-import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
 
 const PAGE_SIZE = 8;
@@ -109,21 +108,29 @@ export function Shop() {
         title={category ? `${category.name} · Seido Organics` : "Shop · Seido Organics"}
         description="Browse the Seido Organics pantry: wheat, rice, spices, honey, dry fruits and everyday essentials."
       />
-      <Mast
-        tone="mast-shop"
-        eyebrow="Shop"
-        title={category ? category.name : "The pantry, set out to be read."}
-        lede={category ? category.text : "Wheat, rice, spices, honey and dry fruits. Each card names the food, the pack and the price."}
-        image="/images/rice-bowl.jpg"
-        alt="A close view of raw rice grains"
-        action={
-          category ? null : (
-            <a className="btn" href="#catalogue">
-              Browse the pantry
-            </a>
-          )
-        }
-      />
+      {category ? (
+        <Mast
+          tone="mast-shop"
+          eyebrow="Shop"
+          title={category.name}
+          lede={category.text}
+          image={category.image}
+          alt=""
+        />
+      ) : (
+        <header className="shop-split">
+          <div className="shop-split-copy">
+            <p className="eyebrow">Shop</p>
+            <h1>The pantry, set out to be read.</h1>
+            <p>Wheat, rice, spices, honey and dry fruits. Each card names the food, the pack and the price.</p>
+            <a className="btn" href="#catalogue">Browse the pantry</a>
+          </div>
+          <div className="shop-split-art">
+            <img src="/images/studio/panel-rice.jpg" alt="Basmati rice in a wooden bowl" />
+            <img className="shop-float" src="/images/studio/panel-honey.jpg" alt="" />
+          </div>
+        </header>
+      )}
       <section className="shop-page" id="catalogue">
         <div className="wrap shop-layout">
           <aside className="shop-filters" aria-label="Filter the pantry">
@@ -257,10 +264,8 @@ export function Shop() {
               <p className="quiet">Nothing matches these filters.</p>
             ) : (
               <div className="catalogue-grid">
-                {visible.map((product, index) => (
-                  <Reveal key={product.slug} delay={(index % 4) * 40}>
-                    <ProductCard product={product} catalogue />
-                  </Reveal>
+                {visible.map((product) => (
+                  <ProductCard key={product.slug} product={product} catalogue />
                 ))}
               </div>
             )}

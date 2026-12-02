@@ -1,21 +1,16 @@
 import { standards } from "../data/site";
-import { Reveal } from "./Reveal";
 
 export function Standards() {
   return (
     <section className="standards" id="standards">
       <div className="wrap">
-        <Reveal>
-          <p className="eyebrow">Standards</p>
-          <h2>The paperwork, kept honest.</h2>
-        </Reveal>
-        <Reveal delay={80}>
-          <p className="standards-lead">
+        <p className="eyebrow">Standards</p>
+        <h2>The paperwork, kept honest.</h2>
+        <p className="standards-lead">
             Seido Organics intends to sell food that meets the safety and organic standards that apply in India.
             Nothing below is a granted certification. Each line stays pending until a real licence number or
             certificate is supplied, and the reference can then be added without changing the layout.
           </p>
-        </Reveal>
         <div className="standards-table" role="table" aria-label="Certification status">
           <div className="standards-row standards-head" role="row">
             <span role="columnheader">Mark</span>

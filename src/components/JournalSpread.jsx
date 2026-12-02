@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { articles } from "../data/journal";
-import { Reveal } from "./Reveal";
 
 export function JournalSpread({ heading = "Notes on grains, cooking and careful labels." }) {
   const [feature, ...rest] = articles;
@@ -8,8 +7,7 @@ export function JournalSpread({ heading = "Notes on grains, cooking and careful 
   return (
     <section className="journal-spread" aria-labelledby="journal-spread-title">
       <div className="wrap">
-        <Reveal>
-          <div className="journal-spread-head">
+        <div className="journal-spread-head">
             <div>
               <p className="eyebrow">Journal</p>
               <h2 id="journal-spread-title">{heading}</h2>
@@ -18,9 +16,7 @@ export function JournalSpread({ heading = "Notes on grains, cooking and careful 
               Sample writing for the pantry. Each note stays inside what a kitchen can actually say. Nothing here is a health claim or a scientific finding.
             </p>
           </div>
-        </Reveal>
         {feature ? (
-          <Reveal>
             <article className="journal-feature">
               <Link to={`/journal/${feature.slug}`}>
                 <img src={feature.image} alt={feature.alt} width="1200" height="800" loading="lazy" />
@@ -34,12 +30,10 @@ export function JournalSpread({ heading = "Notes on grains, cooking and careful 
                 </div>
               </Link>
             </article>
-          </Reveal>
         ) : null}
         <div className="journal-spread-grid">
-          {rest.map((article, index) => (
-            <Reveal key={article.slug} delay={index * 40}>
-              <article className="journal-tease">
+          {rest.map((article) => (
+              <article className="journal-tease" key={article.slug}>
                 <Link to={`/journal/${article.slug}`}>
                   <img src={article.image} alt={article.alt} width="800" height="600" loading="lazy" />
                   <p className="eyebrow">
@@ -50,7 +44,6 @@ export function JournalSpread({ heading = "Notes on grains, cooking and careful 
                   <span className="text-link">Read more</span>
                 </Link>
               </article>
-            </Reveal>
           ))}
         </div>
       </div>

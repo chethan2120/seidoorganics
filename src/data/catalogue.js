@@ -38,7 +38,7 @@ export const categories = [
   {
     slug: "essentials",
     name: "More Organic Essentials",
-    image: "/images/harvest.jpg",
+    image: "/images/studio/pack-table.jpg",
     text: "The wider pantry, as the range grows.",
   },
 ];

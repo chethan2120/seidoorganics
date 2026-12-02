@@ -50,7 +50,7 @@ export function ProductCard({ product, shelf = false, catalogue = false, showcas
               <strong>{formatINR(product.samplePrice)}</strong>
               <span>{product.samplePack}</span>
             </p>
-            <button className="btn" type="button" onClick={addOne} disabled={out}>
+            <button className={added ? "btn is-added" : "btn"} type="button" onClick={addOne} disabled={out}>
               {out ? "Out of stock" : added ? "Added" : "Add to cart"}
             </button>
             {showcase ? (
@@ -69,24 +69,18 @@ export function ProductCard({ product, shelf = false, catalogue = false, showcas
             {catalogue ? <p className={out ? "stock-line is-out" : "stock-line"}>{out ? "Out of stock" : "In stock"}</p> : null}
             <p className="card-summary">{product.summary}</p>
             <div className="card-actions">
-              <button className="btn" type="button" onClick={addOne} disabled={out}>
+              <button className={added ? "btn is-added" : "btn"} type="button" onClick={addOne} disabled={out}>
                 {out ? "Out of stock" : added ? "Added" : "Add to cart"}
               </button>
-              {catalogue ? (
-                <Link className="btn btn-line" to={`/bulk?product=${product.slug}`}>
-                  Bulk order
-                </Link>
-              ) : (
-                <>
-                  <Link className="text-link" to={`/product/${product.slug}`}>
-                    View product
-                  </Link>
-                  <Link className="text-link" to={`/bulk?product=${product.slug}`}>
-                    Bulk order
-                  </Link>
-                </>
-              )}
+              <Link className="btn btn-line" to={`/bulk?product=${product.slug}`}>
+                Bulk order
+              </Link>
             </div>
+            {catalogue ? null : (
+              <Link className="text-link" to={`/product/${product.slug}`}>
+                View product
+              </Link>
+            )}
           </>
         )}
       </div>

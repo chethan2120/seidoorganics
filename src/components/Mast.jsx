@@ -1,12 +1,9 @@
-import { useSoftParallax } from "./useSoftParallax";
-
 export function Mast({ eyebrow, title, lede, image, alt, wide = false, logo = false, action = null, tone = "" }) {
-  const bgRef = useSoftParallax();
   const classes = ["mast", image ? "mast-photo mast-cinematic" : "", wide ? "mast-wide" : "", tone].filter(Boolean).join(" ");
   return (
     <header className={classes}>
       {image ? (
-        <div className="mast-bg" ref={bgRef}>
+        <div className="mast-bg">
           <img src={image} alt={alt || ""} />
         </div>
       ) : null}

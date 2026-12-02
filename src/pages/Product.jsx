@@ -94,7 +94,7 @@ export function Product() {
             <p className="sample-banner">{SAMPLE_NOTICE}</p>
             <div className="buy-row">
               {max > 0 ? <Qty value={qty} onChange={(value) => setQty(Math.min(max, Math.max(1, value)))} /> : null}
-              <button className="btn" type="button" onClick={addToCart} disabled={max < 1}>
+              <button className={added ? "btn is-added" : "btn"} type="button" onClick={addToCart} disabled={max < 1}>
                 {max < 1 ? "Out of stock" : "Add to cart"}
               </button>
               <button className="btn btn-line" type="button" onClick={buyNow} disabled={max < 1}>
