@@ -1911,6 +1911,124 @@ button { cursor: pointer; }
   .hero-card { margin-bottom: 1.6rem; padding: 1.6rem 1.7rem 1.45rem; }
 }
 
+.about-story { height: 500svh; position: relative; background: var(--cream); }
+.about-story-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: calc(var(--header) + 1.1rem) 0 1.3rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--cream);
+}
+.about-story-stage { position: relative; height: 100%; }
+.about-chapter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(1.2rem, 3vw, 3rem);
+  align-items: center;
+  padding-right: 2.6rem;
+  opacity: 0;
+}
+.about-chapter.is-flip .about-chapter-copy { order: 2; }
+.about-chapter-copy { max-width: 38rem; }
+.about-chapter h2 {
+  margin: 0 0 0.8rem;
+  color: var(--green);
+  font-size: clamp(2.15rem, 4vw, 3.7rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.about-chapter-copy > p:last-child {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.about-chapter figure {
+  margin: 0;
+  height: min(68vh, 620px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--beige);
+}
+.about-chapter img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+}
+.about-story-progress {
+  position: absolute;
+  z-index: 3;
+  right: 0.85rem;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.05rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.about-story-progress i {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 0.45rem;
+  bottom: 0.45rem;
+  width: 1px;
+  background: rgba(154, 166, 139, 0.7);
+}
+.about-story-progress i::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: calc(var(--p, 0) * 100%);
+  background: var(--green);
+}
+.about-story-progress button {
+  border: 0;
+  background: transparent;
+  color: #8d9a80;
+  font-family: var(--serif);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  padding: 0.1rem;
+  cursor: pointer;
+}
+.about-story-progress button.is-on { color: var(--green); font-size: 0.95rem; }
+.about-story.is-stacked { height: auto; padding: 0.4rem 0 1rem; }
+.about-story.is-stacked .about-story-progress {
+  position: sticky;
+  top: calc(var(--header) + 0.35rem);
+  translate: none;
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.35rem 0.85rem;
+  margin: 0 auto 0.4rem;
+  padding: 0.35rem 0.6rem;
+  width: fit-content;
+  background: rgba(245, 240, 229, 0.94);
+  border-radius: 999px;
+}
+.about-story.is-stacked .about-chapter {
+  position: relative;
+  opacity: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+  min-height: 0;
+  padding: 1.15rem 1.15rem 1.6rem;
+  pointer-events: auto;
+}
+.about-story.is-stacked .about-chapter figure { height: min(52vw, 280px); order: -1; }
+.about-story.is-stacked .about-chapter h2 { font-size: clamp(1.85rem, 8vw, 2.5rem); }
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
   .product-card,

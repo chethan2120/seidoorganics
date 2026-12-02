@@ -31,7 +31,7 @@ export function Home() {
 
       <section className="hero hero-editorial">
         <div className="hero-bg">
-          <img src="/images/wheat-ears.jpg" alt="Ripe wheat ears against a pale sky" fetchPriority="high" width="1600" height="900" />
+          <img src="/images/hero-field.jpg" alt="A golden wheat field in low evening light" fetchPriority="high" width="1600" height="900" />
         </div>
         <div className="hero-copy hero-card">
           <p className="eyebrow on-dark">

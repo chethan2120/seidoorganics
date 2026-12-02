@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useBusiness } from "../context/SettingsContext";
+import { AboutStory } from "../components/AboutStory";
 import { Mast } from "../components/Mast";
 import { Seo } from "../components/Seo";
 
@@ -33,32 +34,16 @@ export function About() {
         image="/images/aerial-farm.jpg"
         alt="Young crop rows rising from dark soil in warm light"
       />
+      <AboutStory />
       <section className="about-page">
         <div className="wrap">
-          <div className="about-frame">
-            <div className="about-copy">
-              <p className="eyebrow">Our story</p>
-              <h2>Food for an ordinary kitchen.</h2>
-              <p className="about-lead">{brand.mission}</p>
-              <p>
-                There is no invented founding year on this page, and no list of farms presented as ours. What is real today is the intention, the address, and the people you can call.
-              </p>
-              <p>
-                The work starts with staples a household already cooks: atta for the week, rice for the pot, spices for the pan, honey and jaggery for the table.
-              </p>
-              <div className="about-actions">
-                <Link className="btn" to="/shop">
-                  Browse the pantry
-                </Link>
-                <Link className="text-link" to="/contact">
-                  Contact the desk
-                </Link>
-              </div>
-            </div>
-            <figure>
-              <img src="/images/bread-flour.jpg" alt="Loaves of bread and wheat ears on a floured wooden table" width="900" height="1100" />
-              <figcaption>The aim ends at an ordinary table.</figcaption>
-            </figure>
+          <div className="about-actions">
+            <Link className="btn" to="/shop">
+              Browse the pantry
+            </Link>
+            <Link className="text-link" to="/contact">
+              Contact the desk
+            </Link>
           </div>
 
           <div className="about-facts">
