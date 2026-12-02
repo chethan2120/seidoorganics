@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ProductCard } from "./ProductCard";
 
-export function ProductRail({ products }) {
+export function ProductRail({ products, showcase = false }) {
   const [start, setStart] = useState(0);
   const [visible, setVisible] = useState(6);
   const [phone, setPhone] = useState(false);
@@ -40,7 +40,7 @@ export function ProductRail({ products }) {
       <div className="rail rail-scroll">
         <div className="rail-track">
           {products.map((product) => (
-            <ProductCard key={product.slug} product={product} shelf />
+            <ProductCard key={product.slug} product={product} shelf showcase={showcase} />
           ))}
         </div>
       </div>
@@ -54,7 +54,7 @@ export function ProductRail({ products }) {
       </button>
       <div className="rail-track">
         {shown.map((product) => (
-          <ProductCard key={product.slug} product={product} shelf />
+          <ProductCard key={product.slug} product={product} shelf showcase={showcase} />
         ))}
       </div>
       <button type="button" className="arrow-btn" aria-label="Next products" onClick={() => shift(1)}>

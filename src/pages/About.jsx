@@ -3,6 +3,7 @@ import { articles } from "../data/journal";
 import { values } from "../data/site";
 import { useBusiness } from "../context/SettingsContext";
 import { Mast } from "../components/Mast";
+import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
 import { Standards } from "../components/Standards";
 import { Story } from "../components/Story";
@@ -21,38 +22,51 @@ export function About() {
       <Mast
         tone="mast-about"
         eyebrow="About us"
-        title="A company for the everyday table."
-        lede="Natural food, named for what it is, from a real address in Ferozepur."
+        title="Grown for the everyday table."
+        lede="A food company beginning in Ferozepur, with a wish to make organic food something a household can keep."
         image="/images/aerial-farm.jpg"
         alt="Young crop rows rising from dark soil in warm light"
       />
 
       <section className="about-page" id="story">
-        <div className="wrap about-story">
-          <p className="eyebrow">Our story</p>
-          <h2>Built for ordinary kitchens.</h2>
-          <div className="about-prose">
-            <p>
-              Seido Organics is an organic food company being built in Punjab. The purpose is simple: food a household already cooks with, kept close to what it is.
-            </p>
-            <p>
-              The mission is organic food for every person. The work starts in India, from a registered address in Ferozepur, with wheat, rice, spices, honey, dry fruits and the other staples a kitchen uses.
-            </p>
-            <p>
-              The vision is wider than one market. Specific farms, certificates and shipping rules are published only when they can be confirmed. Until then, the shop says so.
-            </p>
-          </div>
+        <div className="wrap story-split">
+          <Reveal variant="left">
+            <figure>
+              <img src="/images/spices.jpg" alt="Whole and ground spices arranged on a pale wooden table" />
+            </figure>
+          </Reveal>
+          <Reveal variant="right">
+            <p className="eyebrow">Our story</p>
+            <h2>Built so organic food can travel further than one kitchen.</h2>
+            <div className="about-prose">
+              <p>
+                Seido Organics exists because everyday food should stay close to what it is. Flour for the week, rice for the pot, spices for the pan, honey and dry fruit for the tin.
+              </p>
+              <p>
+                The vision is access. Organic food for every person, starting in India from a registered address in Ferozepur, and meant, in time, to reach kitchens beyond this first market.
+              </p>
+              <p>
+                Specific farms, certificates and shipping rules are published only when they can be confirmed. Until then, the shop says so.
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="philosophy-essay" id="philosophy">
         <div className="wrap philosophy-split">
-          <figure>
-            <img src="/images/flour-wheat.jpg" alt="A close view of whole wheat berries" />
-          </figure>
-          <div>
+          <Reveal variant="left">
+            <figure>
+              <img src="/images/flour-wheat.jpg" alt="A close view of whole wheat berries" />
+              <figcaption>Wheat, kept as grain before it is milled.</figcaption>
+            </figure>
+          </Reveal>
+          <Reveal variant="right">
             <p className="eyebrow">Our philosophy</p>
             <h2>Natural food, said plainly.</h2>
+            <p>
+              Quality here means a named food, a clear pack, and an honest price. It does not mean a claim that has not been checked.
+            </p>
             <ol className="value-list">
               {values.map((value) => (
                 <li key={value.n}>
@@ -64,7 +78,7 @@ export function About() {
                 </li>
               ))}
             </ol>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -74,16 +88,16 @@ export function About() {
 
       <section className="journal-home" id="journal">
         <div className="wrap">
-          <div className="section-head">
+          <Reveal className="section-head">
             <div>
               <p className="eyebrow">Journal</p>
-              <h2>Notes on food and the kitchen.</h2>
+              <h2>Notes on grains, the field and the kitchen.</h2>
             </div>
-          </div>
-          <p className="quiet">These are sample notes for the journal. They are not scientific reports, and they are not claims about Seido’s packs.</p>
-          <div className="blog-grid">
-            {posts.map((article) => (
-              <article className="blog-card" key={article.slug}>
+          </Reveal>
+          <p className="quiet">Sample notes for the journal. They are kitchen writing, not scientific reports, and they are not claims about Seido’s packs.</p>
+          <div className="magazine">
+            {posts.map((article, index) => (
+              <article className={index === 0 ? "magazine-lead" : "magazine-note"} key={article.slug}>
                 <Link to={`/journal/${article.slug}`}>
                   <img src={article.image} alt={article.alt} loading="lazy" />
                   <div>
@@ -100,6 +114,15 @@ export function About() {
             <Link className="btn" to="/shop">Browse the pantry</Link>
             <Link className="text-link" to="/contact">Contact the desk</Link>
           </div>
+        </div>
+      </section>
+
+      <section className="close-band" aria-labelledby="close-title">
+        <img src="/images/bread-flour.jpg" alt="Loaves of bread and wheat ears on a floured wooden table" />
+        <div className="close-copy">
+          <p className="eyebrow on-dark">Seido Organics</p>
+          <h2 id="close-title">From the field, to a kitchen that already knows what to cook.</h2>
+          <Link className="btn btn-cream" to="/shop">Shop the pantry</Link>
         </div>
       </section>
 

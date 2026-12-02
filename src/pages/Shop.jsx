@@ -112,8 +112,8 @@ export function Shop() {
       <Mast
         tone="mast-shop"
         eyebrow="Shop"
-        title={category ? category.name : "The pantry."}
-        lede={category ? category.text : "Wheat, rice, spices, honey and dry fruits, listed as named. Read each page before you buy."}
+        title={category ? category.name : "The pantry, set out to be read."}
+        lede={category ? category.text : "Wheat, rice, spices, honey and dry fruits. Each card names the food, the pack and the price."}
         image="/images/rice-bowl.jpg"
         alt="A close view of raw rice grains"
         action={

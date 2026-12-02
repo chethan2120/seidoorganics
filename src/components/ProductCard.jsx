@@ -5,7 +5,7 @@ import { useWishlist } from "../context/WishlistContext";
 import { formatINR } from "../lib/money";
 import { IconHeart } from "./icons";
 
-export function ProductCard({ product, shelf = false, catalogue = false }) {
+export function ProductCard({ product, shelf = false, catalogue = false, showcase = false }) {
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const [added, setAdded] = useState(false);
@@ -28,7 +28,7 @@ export function ProductCard({ product, shelf = false, catalogue = false }) {
         <Link to={`/product/${product.slug}`}>
           {product.image ? <img src={product.image} alt={product.alt} loading="lazy" /> : null}
         </Link>
-        {shelf ? null : (
+        {shelf && !showcase ? null : (
           <button
             type="button"
             className={saved ? "wish is-on" : "wish"}
@@ -53,6 +53,11 @@ export function ProductCard({ product, shelf = false, catalogue = false }) {
             <button className="btn" type="button" onClick={addOne} disabled={out}>
               {out ? "Out of stock" : added ? "Added" : "Add to cart"}
             </button>
+            {showcase ? (
+              <Link className="text-link" to={`/product/${product.slug}`}>
+                View product
+              </Link>
+            ) : null}
           </div>
         ) : (
           <>

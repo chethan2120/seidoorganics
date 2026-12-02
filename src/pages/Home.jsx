@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { categories } from "../data/catalogue";
 import { articles } from "../data/journal";
 import { useCatalogue } from "../context/CatalogueContext";
+import { DetailSlides } from "../components/DetailSlides";
 import { Faq } from "../components/Faq";
 import { Newsletter } from "../components/Newsletter";
 import { ProductRail } from "../components/ProductRail";
@@ -10,12 +11,15 @@ import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
 import { Story } from "../components/Story";
 import { Testimonials } from "../components/Testimonials";
+import { useSoftParallax } from "../components/useSoftParallax";
 import { WhySeido } from "../components/WhySeido";
 
 export function Home() {
   const [active, setActive] = useState(0);
+  const bgRef = useSoftParallax();
   const { products, error } = useCatalogue();
-  const pantry = products.filter((product) => product.featured).slice(0, 6);
+  const pantry = products.filter((product) => product.featured && Number(product.stock) !== 0).slice(0, 6);
+  const best = products.filter((product) => product.bestseller && !product.featured && Number(product.stock) !== 0).slice(0, 6);
   const posts = articles.slice(0, 3);
 
   return (
@@ -26,22 +30,26 @@ export function Home() {
       />
 
       <section className="hero hero-editorial">
-        <div className="hero-bg">
+        <div className="hero-bg" ref={bgRef}>
           <img src="/images/hero-field.jpg" alt="A golden wheat field in low evening light" fetchPriority="high" width="1600" height="900" />
         </div>
         <div className="hero-copy">
-          <p className="eyebrow on-dark">Seido Organics · Punjab</p>
+          <p className="eyebrow on-dark hero-rise">Seido Organics · Punjab</p>
           <h1>
-            <span className="line">Goodness grown naturally.</span>
-            <span className="line italic">Nourishment made for everyone.</span>
+            <span className="line hero-rise">Goodness grown naturally.</span>
+            <span className="line italic hero-rise delay-1">Nourishment made for everyone.</span>
           </h1>
-          <p className="hero-support">
+          <p className="hero-support hero-rise delay-2">
             Bringing the goodness of nature closer to everyday life through thoughtfully selected food.
           </p>
-          <div className="hero-actions">
+          <div className="hero-actions hero-rise delay-3">
             <Link className="btn" to="/shop">Shop now</Link>
           </div>
         </div>
+        <a className="scroll-ind" href="#introduction">
+          <span>Scroll</span>
+          <i />
+        </a>
       </section>
 
       <section className="intro" id="introduction">
@@ -99,6 +107,8 @@ export function Home() {
         </div>
       </section>
 
+      <DetailSlides />
+
       <section className="featured">
         <div className="wrap">
           <Reveal className="section-head">
@@ -110,6 +120,20 @@ export function Home() {
           </Reveal>
           {error ? <p className="form-error">{error}</p> : null}
           <ProductRail products={pantry} />
+        </div>
+      </section>
+
+      <section className="featured best-shelf">
+        <div className="wrap">
+          <Reveal className="section-head">
+            <div>
+              <p className="eyebrow">Best selling</p>
+              <h2>Six foods at the front of the shelf.</h2>
+              <p className="quiet">Chosen from the catalogue that is already on the shop. This is a shelf choice, not a sales figure.</p>
+            </div>
+            <Link className="text-link" to="/shop?view=bestsellers">View all products</Link>
+          </Reveal>
+          <ProductRail products={best} showcase />
         </div>
       </section>
 
@@ -143,9 +167,9 @@ export function Home() {
             </div>
             <Link className="text-link" to="/about#journal">On the about page</Link>
           </Reveal>
-          <div className="blog-grid">
-            {posts.map((article) => (
-              <article className="blog-card" key={article.slug}>
+          <div className="magazine">
+            {posts.map((article, index) => (
+              <article className={index === 0 ? "magazine-lead" : "magazine-note"} key={article.slug}>
                 <Link to={`/journal/${article.slug}`}>
                   <img src={article.image} alt={article.alt} loading="lazy" />
                   <div>

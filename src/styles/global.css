@@ -2644,3 +2644,79 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .why-feature img { animation: none; }
 }
+
+.hero-editorial { min-height: 92svh; overflow: hidden; }
+.hero-bg { will-change: transform; }
+.hero-rise.delay-1 { animation-delay: 140ms; }
+.hero-rise.delay-2 { animation-delay: 260ms; }
+.hero-rise.delay-3 { animation-delay: 380ms; }
+
+.mast-cinematic { min-height: 78svh; overflow: hidden; }
+.mast-cinematic .mast-bg { will-change: transform; }
+.mast-cinematic .mast-panel h1,
+.mast-cinematic .mast-panel .lede,
+.mast-cinematic .mast-panel .eyebrow { animation: rise 780ms var(--ease) both; }
+.mast-cinematic .mast-panel .lede { animation-delay: 120ms; }
+
+.detail-card.tone-ivory { background: #f5f0e6; }
+.detail-card.tone-sage { background: #e4efe6; }
+.detail-card.tone-honey { background: #f4e7d2; }
+.detail-card.tone-forest { background: #294b38; }
+
+.story-split { display: grid; gap: 2rem; align-items: center; }
+.story-split figure, .philosophy-split figure { margin: 0; }
+.story-split img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.philosophy-split figcaption {
+  margin-top: 0.7rem;
+  color: var(--orange);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+@media (min-width: 860px) {
+  .story-split { grid-template-columns: 1.05fr 0.95fr; gap: 3.2rem; }
+}
+
+.magazine { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.magazine a { color: inherit; text-decoration: none; display: grid; gap: 0.85rem; }
+.magazine img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.magazine h3 { font-size: clamp(1.45rem, 2vw, 2rem); }
+.magazine-lead img { aspect-ratio: 4 / 5; }
+@media (min-width: 860px) {
+  .magazine { grid-template-columns: 1.35fr 0.85fr; align-items: start; }
+  .magazine-lead { grid-row: span 2; }
+}
+
+.close-band {
+  position: relative;
+  min-height: 68svh;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  color: var(--cream);
+}
+.close-band > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.close-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 40rem;
+  padding: 5rem 6vw 3.2rem;
+  background: linear-gradient(180deg, transparent, rgba(28, 51, 38, 0.78));
+}
+.close-band h2 { color: var(--cream); max-width: 16ch; }
+
+.reveal { animation: reveal-safe 1ms 1.5s forwards; }
+.reveal.is-in { animation: none; }
+@keyframes reveal-safe { to { opacity: 1; transform: none; } }
+
+@media (max-width: 700px) {
+  .hero-editorial { min-height: 78svh; }
+  .mast-cinematic { min-height: 68svh; }
+  .close-band { min-height: 62svh; }
+}
