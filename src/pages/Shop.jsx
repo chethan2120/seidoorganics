@@ -1,8 +1,7 @@
 import { useMemo } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { categories, getCategory } from "../data/catalogue";
 import { useCatalogue } from "../context/CatalogueContext";
-import { Mast } from "../components/Mast";
 import { ProductCard } from "../components/ProductCard";
 import { Seo } from "../components/Seo";
 
@@ -12,8 +11,9 @@ export function Shop() {
   const { products, error } = useCatalogue();
   const { category: categorySlug } = useParams();
   const [params, setParams] = useSearchParams();
-  const category = categorySlug ? getCategory(categorySlug) : null;
-  const unknown = Boolean(categorySlug) && !category;
+  const categoryParam = params.get("category") || "";
+  const category = categoryParam ? getCategory(categoryParam) : null;
+  const unknown = Boolean(categoryParam) && !category;
 
   const view = params.get("view") || "";
   const q = params.get("q") || "";
@@ -54,7 +54,9 @@ export function Shop() {
     const sorted = list.slice();
     if (sort === "price-asc") sorted.sort((a, b) => Number(a.samplePrice) - Number(b.samplePrice));
     else if (sort === "price-desc") sorted.sort((a, b) => Number(b.samplePrice) - Number(a.samplePrice));
-    else if (sort === "newest") sorted.sort((a, b) => b._order - a._order);
+    else if (sort === "newest") {
+      sorted.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0) || b._order - a._order);
+    }
     else if (sort === "popular") {
       sorted.sort(
         (a, b) =>
@@ -65,10 +67,17 @@ export function Shop() {
     return sorted;
   }, [ranked, category, view, q, min, max, stock, kind, sort]);
 
+  if (categorySlug && getCategory(categorySlug)) {
+    const next = new URLSearchParams(params);
+    next.set("category", categorySlug);
+    next.delete("page");
+    return <Navigate to={`/shop?${next.toString()}`} replace />;
+  }
+
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-  const filtering = Boolean(categorySlug || view || q || min || max || stock || kind || (sort && sort !== (view === "new" ? "newest" : "")));
+  const filtering = Boolean(categoryParam || view || q || min || max || stock || kind || (sort && sort !== (view === "new" ? "newest" : "")));
 
   function setView(value) {
     const next = new URLSearchParams(params);
@@ -94,12 +103,12 @@ export function Shop() {
     setParams(next);
   }
 
-  function hrefFor(slug) {
+  function setCategory(slug) {
     const next = new URLSearchParams(params);
+    if (!slug) next.delete("category");
+    else next.set("category", slug);
     next.delete("page");
-    const query = next.toString();
-    const path = slug ? `/shop/${slug}` : "/shop";
-    return query ? `${path}?${query}` : path;
+    setParams(next);
   }
 
   return (
@@ -108,29 +117,38 @@ export function Shop() {
         title={category ? `${category.name} · Seido Organics` : "Shop · Seido Organics"}
         description="Browse the Seido Organics pantry: wheat, rice, spices, honey, dry fruits and everyday essentials."
       />
-      {category ? (
-        <Mast
-          tone="mast-shop"
-          eyebrow="Shop"
-          title={category.name}
-          lede={category.text}
-          image={category.image}
-          alt=""
-        />
-      ) : (
-        <header className="shop-split">
-          <div className="shop-split-copy">
-            <p className="eyebrow">Shop</p>
-            <h1>The pantry, set out to be read.</h1>
-            <p>Wheat, rice, spices, honey and dry fruits. Each card names the food, the pack and the price.</p>
-            <a className="btn" href="#catalogue">Browse the pantry</a>
-          </div>
-          <div className="shop-split-art">
-            <img src="/images/studio/panel-rice.jpg" alt="Basmati rice in a wooden bowl" />
-            <img className="shop-float" src="/images/studio/panel-honey.jpg" alt="" />
-          </div>
-        </header>
-      )}
+      <header className="photo-banner shop-photo">
+        <img src="/images/look/shop-sack.jpg" alt="An open sack of rice with grains scattered beside it" />
+        <div className="photo-banner-copy">
+          <p className="eyebrow on-dark hero-rise">Shop</p>
+          <h1 className="hero-rise delay-1">
+            {category ? category.name : (
+              <>
+                <span className="pane-line">Shop organic.</span>
+                <span className="pane-line">Live healthier.</span>
+              </>
+            )}
+          </h1>
+          <p className="hero-rise delay-2">
+            {category ? category.text : "Nature’s best, delivered to your home."}
+          </p>
+          <a className="btn hero-rise delay-3" href="#catalogue">Explore products</a>
+        </div>
+      </header>
+      <div className="wrap shop-pills" role="tablist" aria-label="Categories">
+        <button type="button" className={!categoryParam ? "is-on" : undefined} aria-pressed={!categoryParam} onClick={() => setCategory("")}>All</button>
+        {categories.map((item) => (
+          <button
+            key={item.slug}
+            type="button"
+            className={item.slug === categoryParam ? "is-on" : undefined}
+            aria-pressed={item.slug === categoryParam}
+            onClick={() => setCategory(item.slug)}
+          >
+            {item.name.replace(" & ", " ").replace("More Organic ", "")}
+          </button>
+        ))}
+      </div>
       <section className="shop-page" id="catalogue">
         <div className="wrap shop-layout">
           <aside className="shop-filters" aria-label="Filter the pantry">
@@ -142,13 +160,19 @@ export function Shop() {
             <details open>
               <summary>Categories</summary>
               <div className="filter-list">
-                <Link to={hrefFor("")} aria-current={!categorySlug ? "page" : undefined}>
+                <button type="button" className={!categoryParam ? "is-on" : undefined} aria-pressed={!categoryParam} onClick={() => setCategory("")}>
                   All products
-                </Link>
+                </button>
                 {categories.map((item) => (
-                  <Link key={item.slug} to={hrefFor(item.slug)} aria-current={item.slug === categorySlug ? "page" : undefined}>
+                  <button
+                    key={item.slug}
+                    type="button"
+                    className={item.slug === categoryParam ? "is-on" : undefined}
+                    aria-pressed={item.slug === categoryParam}
+                    onClick={() => setCategory(item.slug)}
+                  >
                     {item.name}
-                  </Link>
+                  </button>
                 ))}
               </div>
             </details>

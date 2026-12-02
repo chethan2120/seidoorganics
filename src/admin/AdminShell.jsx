@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 const links = [
   { to: "/admin", label: "Dashboard", end: true },
   { to: "/admin/products", label: "Products" },
+  { to: "/admin/collections", label: "Homepage" },
   { to: "/admin/inventory", label: "Inventory" },
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/enquiries", label: "Customer Enquiries" },

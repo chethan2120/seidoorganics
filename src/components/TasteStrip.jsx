@@ -17,7 +17,7 @@ export function TasteStrip() {
         <h2 id="taste-title">Taste the range</h2>
         <div className="taste-circles">
           {categories.map((category) => (
-            <Link key={category.slug} to={`/shop/${category.slug}`}>
+            <Link key={category.slug} to={`/shop?category=${category.slug}`}>
               <img src={category.image} alt="" />
               <span>{labels[category.slug] || category.name}</span>
             </Link>

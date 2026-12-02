@@ -79,7 +79,7 @@ export function Product() {
           </div>
           <div className="product-detail">
             <p className="eyebrow">
-              {category ? <Link to={`/shop/${category.slug}`}>{category.name}</Link> : "Pantry"}
+              {category ? <Link to={`/shop?category=${category.slug}`}>{category.name}</Link> : "Pantry"}
             </p>
             <h1>{product.name}</h1>
             <p className="hero-support dark">{product.summary}</p>

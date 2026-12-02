@@ -2,23 +2,41 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { categories } from "../data/catalogue";
 import { useCatalogue } from "../context/CatalogueContext";
-import { DetailSlides } from "../components/DetailSlides";
+import { useBusiness } from "../context/SettingsContext";
 import { Faq } from "../components/Faq";
+import { HomeShelf } from "../components/HomeShelf";
 import { Newsletter } from "../components/Newsletter";
-import { ProductCard } from "../components/ProductCard";
-import { ProductRail } from "../components/ProductRail";
 import { Seo } from "../components/Seo";
-import { Story } from "../components/Story";
 import { Testimonials } from "../components/Testimonials";
-import { useSoftParallax } from "../components/useSoftParallax";
 import { WhySeido } from "../components/WhySeido";
+
+function bySort(list, flag, key) {
+  return list
+    .filter((product) => product[flag])
+    .sort((a, b) => (Number(a[key]) || 0) - (Number(b[key]) || 0) || a.name.localeCompare(b.name))
+    .slice(0, 4);
+}
+
+function freshArrivals(list) {
+  const dated = list.filter((product) => product.createdAt && Number.isFinite(Date.parse(product.createdAt)));
+  if (dated.length < 2) return [];
+  const times = dated.map((product) => Date.parse(product.createdAt));
+  const oldest = Math.min(...times);
+  const newest = Math.max(...times);
+  if (newest - oldest < 60 * 1000) return [];
+  return dated
+    .filter((product) => Date.parse(product.createdAt) > oldest + 60 * 1000)
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .slice(0, 4);
+}
 
 export function Home() {
   const [active, setActive] = useState(0);
-  const bgRef = useSoftParallax();
   const { products, error } = useCatalogue();
-  const pantry = products.filter((product) => product.featured && Number(product.stock) !== 0).slice(0, 6);
-  const best = products.filter((product) => product.bestseller && !product.featured && Number(product.stock) !== 0).slice(0, 4);
+  const business = useBusiness();
+  const best = bySort(products, "bestseller", "bestsellerSort");
+  const featured = bySort(products, "featured", "featuredSort");
+  const arrivals = freshArrivals(products);
 
   return (
     <>
@@ -27,36 +45,31 @@ export function Home() {
         description="Seido Organics is an organic food company beginning in Punjab. Explore a sample pantry of wheat, rice, spices, honey and dry fruits."
       />
 
-      <section className="hero-split">
-        <div className="hero-main">
-          <img ref={bgRef} src="/images/studio/hero-wheat.jpg" alt="A golden wheat field at harvest" fetchPriority="high" width="1600" height="900" />
-          <div className="hero-copy">
+      <section className="home-stage">
+        <div className="home-stage-main">
+          <img className="home-stage-photo" src="/images/look/hero-wheat.jpg" alt="A golden wheat field at harvest" fetchPriority="high" width="1600" height="900" />
+          <div className="home-stage-copy">
             <p className="eyebrow on-dark hero-rise">Seido Organics · Punjab</p>
-            <h1>
-              <span className="line hero-rise">Goodness grown naturally.</span>
-              <span className="line italic hero-rise delay-1">Nourishment made for everyone.</span>
-            </h1>
-            <p className="hero-support hero-rise delay-2">
-              Bringing the goodness of nature closer to everyday life through thoughtfully selected food.
-            </p>
-            <div className="hero-actions hero-rise delay-3">
-              <Link className="btn btn-cream" to="/shop">Shop now</Link>
-            </div>
+            <h1 className="hero-rise">Goodness grown naturally.</h1>
+            <p className="home-stage-lead hero-rise delay-1">Nourishment made for everyone.</p>
+            <Link className="btn hero-rise delay-2" to="/shop">Shop now</Link>
           </div>
         </div>
-        <div className="hero-panels">
-          <Link className="hero-panel" to="/shop/rice">
-            <img src="/images/studio/panel-rice.jpg" alt="Basmati rice in a wooden bowl" />
+        <div className="home-stage-side">
+          <Link className="home-stage-panel" to="/shop?category=wheat">
+            <img src="/images/look/promo-flour.jpg" alt="A plain kraft bag of wheat flour beside wheat ears" />
             <span>
-              <em>Rice</em>
-              <strong>For the everyday pot</strong>
+              <em>Pure and natural</em>
+              <strong>Wheat flour</strong>
+              <b>Shop now</b>
             </span>
           </Link>
-          <Link className="hero-panel" to="/shop/honey">
-            <img src="/images/studio/panel-honey.jpg" alt="Honey pouring onto a wooden spoon" />
+          <Link className="home-stage-panel" to="/shop?category=honey">
+            <img src="/images/look/promo-honey.jpg" alt="A glass jar of honey with a blank label" />
             <span>
-              <em>Honey</em>
-              <strong>For the morning table</strong>
+              <em>Organic honey</em>
+              <strong>From nature</strong>
+              <b>Shop now</b>
             </span>
           </Link>
         </div>
@@ -64,13 +77,13 @@ export function Home() {
 
       <section className="categories" id="categories">
         <div className="wrap">
-          <p className="eyebrow">The range</p>
+          <p className="eyebrow">Shop by category</p>
           <h2>Shop by what you cook.</h2>
           <div className="cat-rings">
             {categories.map((category, index) => (
               <Link
                 key={category.slug}
-                to={`/shop/${category.slug}`}
+                to={`/shop?category=${category.slug}`}
                 className={index === active ? "cat-ring is-on" : "cat-ring"}
                 onMouseEnter={() => setActive(index)}
                 onFocus={() => setActive(index)}
@@ -81,108 +94,80 @@ export function Home() {
               </Link>
             ))}
           </div>
-          <div className="cat-feature" aria-hidden="true">
-            <img key={categories[active].slug} src={categories[active].image} alt="" />
-            <p>{categories[active].name}</p>
-          </div>
         </div>
       </section>
 
-      <DetailSlides />
+      {error ? (
+        <p className="form-error wrap">{error}</p>
+      ) : null}
 
-      <section className="featured">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Featured</p>
-              <h2>A first selection.</h2>
-            </div>
-            <Link className="text-link" to="/shop">All foods</Link>
-          </div>
-          {error ? <p className="form-error">{error}</p> : null}
-          <ProductRail products={pantry} />
+      {business.showBestsellers !== false ? (
+        <HomeShelf
+          id="best-sellers"
+          tone="shelf-best"
+          eyebrow="Best sellers"
+          title="Four foods at the front of the shelf."
+          note="Chosen by the desk. This is a shelf choice, not a sales figure."
+          to="/shop?view=bestsellers"
+          linkLabel="View all"
+          products={best}
+          empty="The desk has not marked any best sellers yet."
+        />
+      ) : null}
+
+      <section className="house-banner" id="introduction">
+        <img src="/images/look/house-land.jpg" alt="Fields and a farmhouse in warm evening light" />
+        <div className="house-banner-copy">
+          <p className="eyebrow on-dark">The house</p>
+          <h2>Where goodness lives.</h2>
+          <p>Seido Organics begins in Ferozepur, Punjab. The intention is natural food a household can keep, named for what it is.</p>
+          <Link className="btn btn-cream" to="/about">About the company</Link>
         </div>
       </section>
 
-      <section className="featured best-shelf">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Best selling</p>
-              <h2>Four foods at the front of the shelf.</h2>
-              <p className="quiet">Chosen from the catalogue that is already on the shop. This is a shelf choice, not a sales figure.</p>
-            </div>
-            <Link className="text-link" to="/shop?view=bestsellers">View all products</Link>
-          </div>
-          <div className="best-grid">
-            {best.map((product) => (
-              <ProductCard key={product.slug} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="promo-set" aria-label="Pantry highlights">
-        <Link className="promo-wide" to="/shop/wheat">
-          <img src="/images/hero-field.jpg" alt="A wheat field in low evening light" />
-          <span>
-            <em>Natural grains</em>
-            <strong>Wheat for the week’s roti.</strong>
-            <i>Shop now</i>
-          </span>
-        </Link>
-        <Link className="promo-tile" to="/shop/spices">
-          <img src="/images/studio/pack-spices.jpg" alt="Blank spice pouches with turmeric, cumin and pepper" />
-          <span>
-            <em>Spices</em>
-            <strong>Seeds and bark for the pan.</strong>
-            <i>Shop now</i>
-          </span>
-        </Link>
-        <Link className="promo-tile" to="/shop/honey">
-          <img src="/images/studio/pack-honey.jpg" alt="A glass jar of honey with a blank label" />
-          <span>
-            <em>Honey</em>
-            <strong>A jar for ordinary mornings.</strong>
-            <i>Shop now</i>
-          </span>
-        </Link>
-      </section>
-
-      <Story />
-
-      <section className="intro" id="introduction">
-        <div className="wrap">
-          <p className="eyebrow">The house</p>
-          <h2>Food for an ordinary kitchen.</h2>
-          <div className="intro-grid">
-            <p className="intro-lead">
-              Seido Organics begins in Ferozepur, Punjab. The intention is natural food a household can keep, named for what it is.
-            </p>
-            <div>
-              <p>
-                Wheat, rice, spices, honey and dry fruits. The packs and prices on this shop are samples until each one is confirmed. Marks that are still pending stay marked pending.
-              </p>
-              <Link className="text-link" to="/about">About the company</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="philosophy-band" id="philosophy">
-        <div className="wrap philosophy-grid">
+      <section className="home-philo" id="philosophy">
+        <div className="home-philo-grid">
           <div>
-            <p className="eyebrow on-dark">Our philosophy</p>
+            <p className="eyebrow">Our philosophy</p>
             <h2>Good food begins with good intentions.</h2>
-          </div>
-          <div>
             <p>
-              Organic food should be something a household can actually keep, not a special occasion. Fewer claims, clearer food, and a range that can grow past the first market.
+              Organic food should be something a household can actually keep. Fewer claims, clearer food, and a range that can grow past the first market.
             </p>
-            <Link className="btn btn-line light" to="/about#philosophy">Read the philosophy</Link>
+            <Link className="btn" to="/about#philosophy">Read the philosophy</Link>
           </div>
+          <figure>
+            <img src="/images/look/philosophy-still.jpg" alt="Wheat berries, flour, rice and plain paper sacks on a wooden table" />
+          </figure>
         </div>
       </section>
+
+      {business.showNewArrivals !== false ? (
+        <HomeShelf
+          id="new-arrivals"
+          tone="shelf-new"
+          eyebrow="New arrivals"
+          title="Added after the first catalogue."
+          note="Only products with a later creation date appear here."
+          to="/shop?view=new"
+          linkLabel="View all"
+          products={arrivals}
+          empty="No product has been added since the catalogue was first set."
+        />
+      ) : null}
+
+      {business.showFeatured !== false ? (
+        <HomeShelf
+          id="featured-shelf"
+          tone="shelf-feature"
+          eyebrow="Featured"
+          title="A first selection."
+          note="Selected by the desk for the front of the shop."
+          to="/shop?view=featured"
+          linkLabel="View all"
+          products={featured}
+          empty="The desk has not marked any featured products yet."
+        />
+      ) : null}
 
       <WhySeido />
       <Testimonials />

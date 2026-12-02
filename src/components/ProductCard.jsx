@@ -5,7 +5,7 @@ import { useWishlist } from "../context/WishlistContext";
 import { formatINR } from "../lib/money";
 import { IconHeart } from "./icons";
 
-export function ProductCard({ product, shelf = false, catalogue = false, showcase = false }) {
+export function ProductCard({ product, shelf = false, catalogue = false, showcase = false, home = false }) {
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const [added, setAdded] = useState(false);
@@ -67,16 +67,22 @@ export function ProductCard({ product, shelf = false, catalogue = false, showcas
               <span>{product.samplePack}</span>
             </p>
             {catalogue ? <p className={out ? "stock-line is-out" : "stock-line"}>{out ? "Out of stock" : "In stock"}</p> : null}
-            <p className="card-summary">{product.summary}</p>
+            {home ? null : <p className="card-summary">{product.summary}</p>}
             <div className="card-actions">
               <button className={added ? "btn is-added" : "btn"} type="button" onClick={addOne} disabled={out}>
                 {out ? "Out of stock" : added ? "Added" : "Add to cart"}
               </button>
-              <Link className="btn btn-line" to={`/bulk?product=${product.slug}`}>
-                Bulk order
-              </Link>
+              {home ? (
+                <Link className="btn btn-line" to={`/product/${product.slug}`}>
+                  View product
+                </Link>
+              ) : (
+                <Link className="btn btn-line" to={`/bulk?product=${product.slug}`}>
+                  Bulk order
+                </Link>
+              )}
             </div>
-            {catalogue ? null : (
+            {catalogue || home ? null : (
               <Link className="text-link" to={`/product/${product.slug}`}>
                 View product
               </Link>

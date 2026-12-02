@@ -50,31 +50,23 @@ export function Contact() {
 
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.mapsQuery)}`;
 
-  const primary = business.phones[0];
-
   return (
     <>
       <Seo title="Contact · Seido Organics" description="Call, email or write to Seido Organics in Village Mehma, Ferozepur, Punjab." />
-      <header className="contact-hero">
-        <div className="contact-hero-copy">
-          <img className="contact-logo" src="/brand/logo-dark.png" alt="Seido Organics" />
-          <p className="eyebrow">Contact</p>
-          <h1>A note for the desk in Ferozepur.</h1>
-          <p>Call, email, or leave a message. The form is saved for the people at Seido. It does not send email by itself.</p>
-          <div className="hero-actions">
-            <a className="btn" href="#write">Leave a note</a>
-            {primary ? <a className="btn btn-line" href={`tel:${primary.tel}`}>Call {primary.name}</a> : null}
-          </div>
-        </div>
-        <div className="contact-hero-photo">
-          <img src="/images/aerial-farm.jpg" alt="Young crop rows in warm field light" />
+      <header className="photo-banner contact-photo">
+        <img src="/images/look/contact-banner.jpg" alt="A leafy plant on the left and two hands holding wheat grains on the right" />
+        <div className="photo-banner-copy">
+          <p className="eyebrow on-dark hero-rise">Contact</p>
+          <h1 className="hero-rise delay-1">Get in touch.</h1>
+          <p className="hero-rise delay-2">We’d love to hear from you.</p>
+          <a className="btn hero-rise delay-3" href="#write">Contact us</a>
         </div>
       </header>
 
       <section className="contact-page" id="write">
-        <div className="wrap contact-layout">
-          <aside className="contact-aside">
-            <p className="eyebrow">The desk</p>
+        <div className="wrap contact-desk">
+          <aside className="desk-card">
+            <p className="eyebrow">Our contact details</p>
             <h2>How to reach Seido.</h2>
             <ul className="contact-list large">
               {business.phones.map((phone) => (
@@ -107,17 +99,8 @@ export function Contact() {
                 </a>
               </li>
             </ul>
-            <div className="contact-map">
-              <iframe
-                title="Seido Organics on the map, Village Mehma, Ferozepur"
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(business.mapsQuery)}&z=14&output=embed`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-              <a href={maps} target="_blank" rel="noreferrer">Open in maps</a>
-            </div>
           </aside>
-          <form className="stack-form contact-form" onSubmit={onSubmit} noValidate>
+          <form className="stack-form contact-form desk-card" onSubmit={onSubmit} noValidate>
             <h2>Leave a note.</h2>
             <Field label="Name" name="name" value={form.name} error={errors.name} onChange={update} autoComplete="name" />
             <Field label="Mobile" name="phone" value={form.phone} error={errors.phone} onChange={update} autoComplete="tel" inputMode="tel" />
@@ -141,6 +124,15 @@ export function Contact() {
             </button>
             {status ? <p className={failed ? "form-error" : "form-ok"} role="status">{status}</p> : null}
           </form>
+          <div className="desk-card desk-map">
+            <iframe
+              title="Seido Organics on the map, Village Mehma, Ferozepur"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(business.mapsQuery)}&z=14&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <a href={maps} target="_blank" rel="noreferrer">Open in maps</a>
+          </div>
         </div>
       </section>
 
@@ -169,7 +161,7 @@ export function Contact() {
       </section>
 
       <section className="close-band" aria-labelledby="contact-close">
-        <img src="/images/wheat-ears.jpg" alt="Wheat ears in warm field light" />
+        <img src="/images/turmeric-root.jpg" alt="Fresh turmeric roots beside a wooden board" />
         <div className="close-copy">
           <p className="eyebrow on-dark">Seido Organics</p>
           <h2 id="contact-close">The desk is in Ferozepur.</h2>

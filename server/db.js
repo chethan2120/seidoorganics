@@ -122,6 +122,26 @@ if (!orderColumns.some((column) => column.name === "tax_amount")) {
   db.exec("ALTER TABLE orders ADD COLUMN tax_amount INTEGER NOT NULL DEFAULT 0");
 }
 
+const productColumns = db.prepare("PRAGMA table_info(products)").all();
+if (!productColumns.some((column) => column.name === "bestseller_sort")) {
+  db.exec("ALTER TABLE products ADD COLUMN bestseller_sort INTEGER NOT NULL DEFAULT 0");
+}
+if (!productColumns.some((column) => column.name === "featured_sort")) {
+  db.exec("ALTER TABLE products ADD COLUMN featured_sort INTEGER NOT NULL DEFAULT 0");
+}
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS stock_adjustments (
+    id INTEGER PRIMARY KEY,
+    product_id INTEGER NOT NULL,
+    previous INTEGER NOT NULL,
+    next INTEGER NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    actor TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  );
+`);
+
 const bestSlugs = new Set(["whole-wheat-grain", "brown-rice", "black-pepper", "cinnamon", "jaggery", "cashews"]);
 
 export function hashPassword(password) {
@@ -212,9 +232,17 @@ function seedProducts() {
   }
 }
 
+function ensureSetting(key, value) {
+  const row = db.prepare("SELECT key FROM settings WHERE key = ?").get(key);
+  if (!row) db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(key, value);
+}
+
 seedAdmin();
 seedSettings();
 seedProducts();
+ensureSetting("showBestsellers", "1");
+ensureSetting("showNewArrivals", "1");
+ensureSetting("showFeatured", "1");
 
 export function transaction(work) {
   db.exec("BEGIN IMMEDIATE");
@@ -235,7 +263,7 @@ export function transaction(work) {
 export const CATEGORIES = ["wheat", "rice", "spices", "honey", "dry-fruits", "essentials"];
 export const PRODUCT_STATUSES = ["active", "draft", "inactive"];
 export const ORDER_STATUSES = ["new", "confirmed", "processing", "shipped", "delivered", "cancelled"];
-export const ENQUIRY_STATUSES = ["new", "progress", "resolved"];
+export const ENQUIRY_STATUSES = ["new", "progress", "contacted", "completed", "resolved"];
 const STOCK_HELD = new Set(["confirmed", "processing", "shipped", "delivered"]);
 
 export function imagesFor(productId) {
@@ -267,6 +295,9 @@ export function presentProduct(row) {
     usage: row.usage_text,
     featured: Boolean(row.featured),
     bestseller: Boolean(row.bestseller),
+    featuredSort: Number(row.featured_sort) || 0,
+    bestsellerSort: Number(row.bestseller_sort) || 0,
+    createdAt: row.created_at || "",
     image: main?.path || "",
     alt: main?.alt || row.name,
     images,
@@ -308,6 +339,9 @@ export function getSettings() {
     deliveryCharge: Number(bag.deliveryCharge) || 0,
     taxPercent: Number(bag.taxPercent) || 0,
     lowStockThreshold: Number(bag.lowStockThreshold) || 0,
+    showBestsellers: bag.showBestsellers !== "0",
+    showNewArrivals: bag.showNewArrivals !== "0",
+    showFeatured: bag.showFeatured !== "0",
   };
 }
 
@@ -330,6 +364,9 @@ export function publicSettings() {
     orderWhatsapp: String(settings.orderWhatsapp || "").replace(/\D/g, ""),
     deliveryCharge: settings.deliveryCharge,
     taxPercent: settings.taxPercent,
+    showBestsellers: settings.showBestsellers,
+    showNewArrivals: settings.showNewArrivals,
+    showFeatured: settings.showFeatured,
   };
 }
 
@@ -370,6 +407,8 @@ export function productInput(body) {
     error.fields = errors;
     throw error;
   }
+  const explicitFlags = body.featured !== undefined || body.bestseller !== undefined;
+  const flagged = (value) => value === true || value === 1 || value === "1" || value === "true";
   const shelf = body.shelf || (body.featured ? "pantry" : body.bestseller ? "best" : "shop");
   return {
     name,
@@ -385,8 +424,8 @@ export function productInput(body) {
     ingredients: cleanText(body.ingredients, 2000),
     storage: cleanText(body.storage, 1000),
     usage: cleanText(body.usage, 1000),
-    featured: shelf === "pantry" ? 1 : 0,
-    bestseller: shelf === "best" ? 1 : 0,
+    featured: explicitFlags ? (flagged(body.featured) ? 1 : 0) : shelf === "pantry" ? 1 : 0,
+    bestseller: explicitFlags ? (flagged(body.bestseller) ? 1 : 0) : shelf === "best" ? 1 : 0,
     slug: cleanText(body.slug, 80),
   };
 }
@@ -431,6 +470,7 @@ export function updateProduct(id, body) {
   if (!current) return null;
   const input = productInput({ ...presentProduct(current), ...body, price: body.price ?? body.samplePrice ?? current.price });
   const slug = uniqueSlug(input.slug || slugify(input.name), id);
+  recordStock(id, current.stock, input.stock, "Saved from the product form", "");
   db.prepare(`
     UPDATE products SET
       slug = ?, name = ?, category = ?, summary = ?, detail = ?, price = ?, compare_price = ?, stock = ?, sku = ?,
@@ -443,16 +483,58 @@ export function updateProduct(id, body) {
   return presentProduct(productRow(id));
 }
 
-export function updateStock(id, stock) {
+function recordStock(productId, previous, next, note, actor) {
+  if (Number(previous) === Number(next)) return;
+  db.prepare(
+    "INSERT INTO stock_adjustments (product_id, previous, next, note, actor, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+  ).run(productId, previous, next, cleanText(note, 240), cleanText(actor, 160), new Date().toISOString());
+}
+
+export function updateStock(id, stock, meta = {}) {
   const qty = Number(stock);
   if (!Number.isInteger(qty) || qty < 0 || qty > 100000) {
     const error = new Error("Enter a stock quantity of 0 or more.");
     error.status = 400;
     throw error;
   }
-  const result = db.prepare("UPDATE products SET stock = ?, updated_at = ? WHERE id = ?").run(qty, new Date().toISOString(), id);
-  if (!result.changes) return null;
+  const current = productRow(id);
+  if (!current) return null;
+  recordStock(id, current.stock, qty, meta.note || "Stock adjustment", meta.actor || "");
+  db.prepare("UPDATE products SET stock = ?, updated_at = ? WHERE id = ?").run(qty, new Date().toISOString(), id);
   return presentProduct(productRow(id));
+}
+
+export function listStockHistory(productId) {
+  const params = [];
+  let sql = "SELECT s.id, s.product_id AS productId, p.name, s.previous, s.next, s.note, s.actor, s.created_at AS createdAt FROM stock_adjustments s JOIN products p ON p.id = s.product_id";
+  if (productId) {
+    sql += " WHERE s.product_id = ?";
+    params.push(productId);
+  }
+  sql += " ORDER BY s.id DESC LIMIT 40";
+  return db.prepare(sql).all(...params);
+}
+
+export function saveCollections(body) {
+  const items = Array.isArray(body.products) ? body.products : [];
+  const now = new Date().toISOString();
+  transaction(() => {
+    const update = db.prepare(
+      "UPDATE products SET featured = ?, bestseller = ?, featured_sort = ?, bestseller_sort = ?, updated_at = ? WHERE id = ?"
+    );
+    for (const item of items) {
+      const id = Number(item.id);
+      if (!productRow(id)) continue;
+      const sort = (value) => Math.max(0, Math.min(99, Math.round(Number(value) || 0)));
+      update.run(item.featured ? 1 : 0, item.bestseller ? 1 : 0, sort(item.featuredSort), sort(item.bestsellerSort), now, id);
+    }
+    saveSettings({
+      showBestsellers: body.showBestsellers ? "1" : "0",
+      showNewArrivals: body.showNewArrivals ? "1" : "0",
+      showFeatured: body.showFeatured ? "1" : "0",
+    });
+  });
+  return { products: listProducts({ admin: true }), settings: getSettings() };
 }
 
 export function deleteProduct(id) {
@@ -491,6 +573,13 @@ export function addImage(productId, filePath, alt, makeMain) {
     sort
   );
   return presentProduct(productRow(productId));
+}
+
+export function replaceImage(imageId, filePath) {
+  const image = imageRow(imageId);
+  if (!image) return null;
+  db.prepare("UPDATE product_images SET path = ? WHERE id = ?").run(filePath, imageId);
+  return { product: presentProduct(productRow(image.product_id)), path: image.path };
 }
 
 export function imageRow(id) {
@@ -750,8 +839,12 @@ export function dashboard() {
     processingOrders: count("SELECT COUNT(*) AS n FROM orders WHERE status = 'processing'"),
     completedOrders: count("SELECT COUNT(*) AS n FROM orders WHERE status = 'delivered'"),
     newEnquiries: count("SELECT COUNT(*) AS n FROM enquiries WHERE kind = 'contact' AND status = 'new'"),
+    newBulk: count("SELECT COUNT(*) AS n FROM enquiries WHERE kind = 'bulk' AND status IN ('new', 'progress')"),
     recentOrders: db.prepare("SELECT * FROM orders ORDER BY id DESC LIMIT 6").all().map(presentOrder),
-    recentEnquiries: db.prepare("SELECT * FROM enquiries ORDER BY id DESC LIMIT 6").all(),
+    recentEnquiries: db.prepare("SELECT * FROM enquiries WHERE kind = 'contact' ORDER BY id DESC LIMIT 6").all(),
+    recentBulk: db.prepare("SELECT * FROM enquiries WHERE kind = 'bulk' ORDER BY id DESC LIMIT 5").all(),
+    lowStockItems: db.prepare("SELECT id, name, stock FROM products WHERE stock > 0 AND stock <= ? ORDER BY stock, name LIMIT 8").all(threshold),
+    outOfStockItems: db.prepare("SELECT id, name, stock FROM products WHERE stock = 0 ORDER BY name LIMIT 8").all(),
   };
 }
 

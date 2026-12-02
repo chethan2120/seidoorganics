@@ -1,99 +1,79 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
-const reasons = [
+const notes = [
   {
-    n: "01",
+    area: "grains",
     title: "Carefully selected ingredients",
-    text: "We focus on thoughtfully selected food ingredients for everyday goodness.",
-    more: "Wheat, rice, spices, honey, jaggery and dry fruits, each listed with its pack and its price.",
-    image: "/images/spices-bowls.jpg",
-    alt: "Ground spices and whole seeds arranged on spoons",
-    to: "/shop/spices",
+    text: "Wheat, rice, spices, honey, jaggery and dry fruits. Each one is listed with its pack and its price.",
+    image: "/images/look/why-grains.jpg",
+    alt: "Bowls of wheat berries and white rice on a wooden table",
   },
   {
-    n: "02",
+    area: "spices",
     title: "Quality you can trust",
-    text: "We believe quality should be at the heart of everything we offer.",
-    more: "The intention is a calmer shelf: named food, a clear pack, and no claim that has not been confirmed.",
-    image: "/images/flour-wheat.jpg",
-    alt: "A close view of whole wheat berries",
-    to: "/shop",
+    text: "The food is named, the pack is clear, and a claim stays off the page until it is confirmed.",
+    image: "/images/look/why-spices.jpg",
+    alt: "Turmeric, cumin and black pepper in small bowls",
   },
   {
-    n: "03",
+    area: "honey",
     title: "Natural goodness",
-    text: "Discover ingredients that bring nature closer to your everyday meals.",
-    more: "The grain, the seed, the comb and the nut stay close to what they are, for the ordinary pot.",
-    image: "/images/honeycomb.jpg",
-    alt: "Golden honey dripping from a wooden dipper into an open jar",
-    to: "/shop/honey",
+    text: "The grain, the seed, the comb and the nut stay close to what they are, for the ordinary pot.",
+    image: "/images/look/why-honey.jpg",
+    alt: "A bowl of honey with almonds and cashews",
   },
   {
-    n: "04",
+    area: "care",
     title: "Freshness and care",
-    text: "Every product deserves careful handling and thoughtful presentation.",
-    more: "Each card shows the food as it is packed, so the listing stays plain enough to read at a glance.",
-    image: "/images/bread-flour.jpg",
-    alt: "Loaves of bread and wheat ears on a floured wooden table",
-    to: "/shop/wheat",
-  },
-  {
-    n: "05",
-    title: "Delivered to your home",
-    text: "Enjoy convenient access to the foods you love.",
-    more: "Browse the pantry from your own kitchen, then write to the desk when you are ready to ask about an order.",
-    image: "/images/jar-honey-2.jpg",
-    alt: "A glass jar of honey beside an orange and blossoms",
-    to: "/shop",
+    text: "Each product is shown as it is packed, so the listing stays plain enough to read at a glance.",
+    image: "/images/look/why-care.jpg",
+    alt: "Plain paper sacks of grain beside a bowl of flour",
   },
 ];
 
 export function WhySeido({ titleId = "why-title" }) {
-  const [active, setActive] = useState(0);
-  const reason = reasons[active];
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.classList.add("is-in");
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.classList.add("is-in");
+        observer.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <section className="why-panel why-choose" aria-labelledby={titleId}>
-      <div className="wrap">
-        <header className="why-choose-head">
+    <section className="why-board" id="why-seido" aria-labelledby={titleId} ref={ref}>
+      <div className="why-board-head">
+        <div>
           <p className="eyebrow">Why Seido</p>
-          <h2 id={titleId}>Goodness you can trust</h2>
-          <p>Five notes on the pantry. The picture and the writing change with the line you choose.</p>
-        </header>
-        <div className="why-choose-grid">
-          <div className="why-picks" role="tablist" aria-label="Why choose Seido">
-            {reasons.map((item, index) => (
-              <button
-                key={item.n}
-                type="button"
-                role="tab"
-                id={`why-tab-${item.n}`}
-                aria-selected={index === active}
-                aria-controls="why-panel"
-                className={index === active ? "is-on" : undefined}
-                onClick={() => setActive(index)}
-              >
-                <span>{item.n}</span>
-                <span>
-                  <strong>{item.title}</strong>
-                </span>
-              </button>
-            ))}
-          </div>
-          <article className="why-feature" id="why-panel" role="tabpanel" aria-labelledby={`why-tab-${reason.n}`}>
-            <img key={reason.image} src={reason.image} alt={reason.alt} />
-            <div className="why-feature-copy">
-              <p className="eyebrow on-dark">{reason.n}</p>
-              <h3>{reason.title}</h3>
-              <p>{reason.text}</p>
-              <p>{reason.more}</p>
-              <Link className="why-explore" to={reason.to}>
-                Explore this <i aria-hidden="true">→</i>
-              </Link>
-            </div>
-          </article>
+          <h2 id={titleId}>Goodness you can trust.</h2>
         </div>
+        <p>Four notes on the pantry. Named food, a clear pack, and no claim that has not been confirmed.</p>
+        <Link className="btn" to="/about">Discover our story</Link>
+      </div>
+      <div className="why-mosaic">
+        {notes.map((note) => (
+          <figure className={`why-tile why-tile-${note.area}`} key={note.area}>
+            <img src={note.image} alt={note.alt} />
+            <figcaption>
+              <strong>{note.title}</strong>
+              <span>{note.text}</span>
+            </figcaption>
+          </figure>
+        ))}
       </div>
     </section>
   );

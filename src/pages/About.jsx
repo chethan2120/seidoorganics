@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { articles } from "../data/journal";
-import { values } from "../data/site";
+import { storySteps } from "../data/site";
 import { useBusiness } from "../context/SettingsContext";
-import { Mast } from "../components/Mast";
 import { Seo } from "../components/Seo";
 import { Story } from "../components/Story";
 
@@ -46,14 +45,15 @@ export function About() {
         title="About Us · Seido Organics"
         description="Seido Organics is an organic food company based in Ferozepur, Punjab, with a mission to take organic food further than one market."
       />
-      <Mast
-        tone="mast-about"
-        eyebrow="About us"
-        title="Grown for the everyday table."
-        lede="A food company beginning in Ferozepur, with a wish to make organic food something a household can keep."
-        image="/images/aerial-farm.jpg"
-        alt="Young crop rows rising from dark soil in warm light"
-      />
+      <header className="curve-hero">
+        <img src="/images/look/about-field.jpg" alt="Green crop rows in warm morning light" />
+        <div className="curve-copy">
+          <p className="eyebrow on-dark hero-rise">About us</p>
+          <h1 className="hero-rise delay-1">Our story.</h1>
+          <p className="hero-rise delay-2">Bringing the goodness of nature closer to your home.</p>
+          <a className="btn btn-cream hero-rise delay-3" href="#story">Learn more</a>
+        </div>
+      </header>
 
       <section className="about-page" id="story">
         <div className="wrap story-split">
@@ -78,30 +78,19 @@ export function About() {
         </div>
       </section>
 
-      <section className="philosophy-essay" id="philosophy">
-        <div className="wrap philosophy-split">
-          <figure>
-            <img src="/images/flour-wheat.jpg" alt="A close view of whole wheat berries" />
-            <figcaption>Wheat, kept as grain before it is milled.</figcaption>
-          </figure>
+      <section className="about-philo" id="philosophy">
+        <div className="about-philo-grid">
           <div>
             <p className="eyebrow">Our philosophy</p>
             <h2>Natural food, said plainly.</h2>
             <p>
-              Quality here means a named food, a clear pack, and an honest price. It does not mean a claim that has not been checked.
+              A named food, a clear pack, and an honest price. Organic food should be something a household can keep, not a claim that has not been checked.
             </p>
-            <ol className="value-list">
-              {values.map((value) => (
-                <li key={value.n}>
-                  <span>{value.n}</span>
-                  <div>
-                    <h3>{value.title}</h3>
-                    <p>{value.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <Link className="btn" to="/philosophy">Discover more</Link>
           </div>
+          <figure>
+            <img src="/images/studio/pack-table.jpg" alt="Paper bags, a jar of honey and almonds arranged on a wooden table" />
+          </figure>
         </div>
       </section>
 
@@ -139,7 +128,29 @@ export function About() {
         </div>
       </section>
 
-      <Story titleId="field-title-about" />
+      <section className="field-circles" aria-labelledby="field-title-about">
+        <div className="wrap">
+          <p className="eyebrow">From the field</p>
+          <h2 id="field-title-about">A journey from nature to your kitchen.</h2>
+          <div className="field-track">
+            {storySteps.map((step, index) => (
+              <div className="field-step" key={step.id}>
+                <figure>
+                  <img src={step.image} alt={step.alt} />
+                  <strong>{step.kicker.replace(/^\d+\s—\s/, "")}</strong>
+                </figure>
+                {index < storySteps.length - 1 ? (
+                  <span className="field-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="28" height="28"><path d="M8 6l12 10L8 26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <Story titleId="field-title-scroll" />
 
       <section className="journal-home" id="journal">
         <div className="wrap">

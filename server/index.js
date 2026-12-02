@@ -22,8 +22,11 @@ import {
   listEnquiries,
   listOrders,
   listProducts,
+  listStockHistory,
   publicSettings,
   removeImage,
+  replaceImage,
+  saveCollections,
   saveSettings,
   setMainImage,
   updateEnquiry,
@@ -346,9 +349,35 @@ app.patch("/api/admin/products/:id", requireAdmin, (req, res) => {
   }
 });
 
+app.get("/api/admin/collections", requireAdmin, (req, res) => {
+  const settings = getSettings();
+  res.json({
+    products: listProducts({ admin: true }),
+    showBestsellers: settings.showBestsellers,
+    showNewArrivals: settings.showNewArrivals,
+    showFeatured: settings.showFeatured,
+  });
+});
+
+app.put("/api/admin/collections", requireAdmin, (req, res) => {
+  try {
+    res.json(saveCollections(req.body || {}));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+app.get("/api/admin/stock-history", requireAdmin, (req, res) => {
+  const productId = Number(req.query.productId) || 0;
+  res.json({ history: listStockHistory(productId) });
+});
+
 app.patch("/api/admin/products/:id/stock", requireAdmin, (req, res) => {
   try {
-    const product = updateStock(Number(req.params.id), req.body.stock);
+    const product = updateStock(Number(req.params.id), req.body.stock, {
+      note: req.body.note,
+      actor: req.admin?.email || "",
+    });
     if (!product) {
       res.status(404).json({ error: "That product was not found." });
       return;
@@ -413,6 +442,43 @@ app.delete("/api/admin/images/:id", requireAdmin, (req, res) => {
     }
   }
   res.json({ product: result.product });
+});
+
+app.post("/api/admin/images/:id/replace", requireAdmin, (req, res) => {
+  upload.single("image")(req, res, (error) => {
+    if (error) {
+      res.status(400).json({ error: error.message || "The image could not be uploaded." });
+      return;
+    }
+    if (!req.file) {
+      res.status(400).json({ error: "Choose an image." });
+      return;
+    }
+    if (!looksLikeImage(req.file.path)) {
+      unlinkSync(req.file.path);
+      res.status(400).json({ error: "That file is not a JPEG, PNG or WebP image." });
+      return;
+    }
+    try {
+      const result = replaceImage(Number(req.params.id), `/uploads/${req.file.filename}`);
+      if (!result) {
+        unlinkSync(req.file.path);
+        res.status(404).json({ error: "That image was not found." });
+        return;
+      }
+      if (String(result.path).startsWith("/uploads/")) {
+        try {
+          unlinkSync(path.join(uploadDir, path.basename(result.path)));
+        } catch {
+          /* the previous file was already gone */
+        }
+      }
+      res.json({ product: result.product });
+    } catch (failure) {
+      unlinkSync(req.file.path);
+      sendError(res, failure);
+    }
+  });
 });
 
 app.post("/api/admin/images/:id/main", requireAdmin, (req, res) => {

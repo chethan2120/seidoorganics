@@ -17,6 +17,9 @@ function merge(settings) {
     orderWhatsapp: settings.orderWhatsapp || "",
     deliveryCharge: Number(settings.deliveryCharge) || 0,
     taxPercent: Number(settings.taxPercent) || 0,
+    showBestsellers: settings.showBestsellers !== false,
+    showNewArrivals: settings.showNewArrivals !== false,
+    showFeatured: settings.showFeatured !== false,
   };
 }
 

@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AdminLogin } from "./admin/AdminLogin";
 import { AdminReset } from "./admin/AdminReset";
 import { AdminShell } from "./admin/AdminShell";
+import { Collections } from "./admin/Collections";
 import { Dashboard } from "./admin/Dashboard";
 import { Enquiries } from "./admin/Enquiries";
 import { Inventory } from "./admin/Inventory";
@@ -75,6 +76,7 @@ function Shell() {
           <Route path="/admin" element={<AdminShell />}>
             <Route index element={<Dashboard />} />
             <Route path="products" element={<Products />} />
+            <Route path="collections" element={<Collections />} />
             <Route path="products/new" element={<ProductForm />} />
             <Route path="products/:id" element={<ProductForm />} />
             <Route path="inventory" element={<Inventory />} />

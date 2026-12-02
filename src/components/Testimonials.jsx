@@ -24,52 +24,58 @@ export function Testimonials() {
 
   if (!current) return null;
 
+  const place = current.place === "Chandigarh" || current.place.includes(",")
+    ? current.place
+    : `${current.place}, Punjab`;
+
   return (
-    <section className="testimonials" aria-labelledby="words-title" aria-roledescription="carousel">
-      <div className="wrap quote-stage">
+    <section
+      className="say-band"
+      aria-labelledby="words-title"
+      aria-roledescription="carousel"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setPaused(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setPaused(false);
+      }}
+    >
+      <img className="say-bg" src="/images/look/say-leaves.jpg" alt="" />
+      <div className="wrap say-inner">
         <p className="eyebrow">Testimonials</p>
-        <h2 id="words-title">Sample lines for the table.</h2>
-        <p className="quiet quote-note">
+        <h2 id="words-title">What our customers say</h2>
+        <p className="say-note">
           These lines are sample content for the layout. They are not customer reviews, and Seido has not received them.
         </p>
-        <div
-          className="quote-frame"
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") setPaused(true);
-          }}
-          onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") setPaused(false);
-          }}
-        >
-          <blockquote key={current.id}>
+        <div className="say-row">
+          <button className="say-arrow" type="button" onClick={() => go(index - 1)} aria-label="Previous testimonial">
+            <span aria-hidden="true">‹</span>
+          </button>
+          <blockquote className="say-card" key={current.id}>
+            <span className="say-mark" aria-hidden="true">“</span>
             <p>{current.quote}</p>
             <footer>
               <strong>{current.name}</strong>
-              <span>{current.place}</span>
+              <span>{place}</span>
               <em>Sample</em>
             </footer>
           </blockquote>
-          <div className="quote-nav">
-            <button type="button" onClick={() => go(index - 1)} aria-label="Previous testimonial">
-              Previous
-            </button>
-            <div className="quote-dots" role="tablist" aria-label="Testimonial pages">
-              {testimonials.map((item, dot) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={dot === index}
-                  aria-label={`${item.name}, ${item.place}`}
-                  className={dot === index ? "is-on" : ""}
-                  onClick={() => setIndex(dot)}
-                />
-              ))}
-            </div>
-            <button type="button" onClick={() => go(index + 1)} aria-label="Next testimonial">
-              Next
-            </button>
-          </div>
+          <button className="say-arrow" type="button" onClick={() => go(index + 1)} aria-label="Next testimonial">
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div className="quote-dots" role="tablist" aria-label="Testimonial pages">
+          {testimonials.map((item, dot) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={dot === index}
+              aria-label={`${item.name}, ${item.place}`}
+              className={dot === index ? "is-on" : ""}
+              onClick={() => setIndex(dot)}
+            />
+          ))}
         </div>
       </div>
     </section>

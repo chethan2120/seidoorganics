@@ -28,7 +28,7 @@ export function ShopMenu({ onNavigate }) {
         <ul>
           {categories.map((category) => (
             <li key={category.slug}>
-              <Link to={`/shop/${category.slug}`} onClick={onNavigate}>
+              <Link to={`/shop?category=${category.slug}`} onClick={onNavigate}>
                 {category.name}
               </Link>
             </li>

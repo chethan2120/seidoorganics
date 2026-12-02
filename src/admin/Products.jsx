@@ -20,14 +20,9 @@ const empty = {
   ingredients: "",
   storage: "",
   usage: "",
-  shelf: "shop",
+  featured: false,
+  bestseller: false,
 };
-
-function shelfOf(product) {
-  if (product.featured) return "pantry";
-  if (product.bestseller) return "best";
-  return "shop";
-}
 
 export function Products() {
   const [products, setProducts] = useState(null);
@@ -78,6 +73,7 @@ export function ProductForm() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(null);
 
   useEffect(() => {
     if (!id) return;
@@ -103,14 +99,16 @@ export function ProductForm() {
           ingredients: found.ingredients,
           storage: found.storage,
           usage: found.usage,
-          shelf: shelfOf(found),
+          featured: Boolean(found.featured),
+          bestseller: Boolean(found.bestseller),
         });
       })
       .catch((err) => setError(err.message));
   }, [id]);
 
   function update(event) {
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+    const { name, type, checked, value } = event.target;
+    setForm((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
   }
 
   function payload() {
@@ -145,20 +143,47 @@ export function ProductForm() {
     }
   }
 
-  async function upload(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
+  function stageFile(file, mode, imageId) {
     if (!file || !id) return;
-    const body = new FormData();
-    body.set("image", file);
-    body.set("main", product?.images?.length ? "0" : "1");
+    const types = ["image/jpeg", "image/png", "image/webp"];
+    if (!types.includes(file.type)) {
+      setError("Use a JPEG, PNG or WebP image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("That image is larger than 2 MB.");
+      return;
+    }
     setError("");
+    if (pending?.preview) URL.revokeObjectURL(pending.preview);
+    setPending({ file, mode, imageId, preview: URL.createObjectURL(file), name: file.name });
+  }
+
+  async function saveImage() {
+    if (!pending || !id || busy) return;
+    setBusy(true);
+    setError("");
+    const body = new FormData();
+    body.set("image", pending.file);
     try {
-      const data = await api(`/api/admin/products/${id}/images`, { method: "POST", body });
+      const data = pending.mode === "replace"
+        ? await api(`/api/admin/images/${pending.imageId}/replace`, { method: "POST", body })
+        : await api(`/api/admin/products/${id}/images`, {
+          method: "POST",
+          body: (() => {
+            body.set("main", product?.images?.length ? "0" : "1");
+            return body;
+          })(),
+        });
       setProduct(data.product);
+      URL.revokeObjectURL(pending.preview);
+      setPending(null);
       await refresh();
+      setNotice(pending.mode === "replace" ? "Image replaced." : "Image added.");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -207,13 +232,13 @@ export function ProductForm() {
             <option value="inactive">Inactive</option>
           </select>
         </label>
-        <label>
-          Shelf
-          <select name="shelf" value={form.shelf} onChange={update}>
-            <option value="shop">Shop only</option>
-            <option value="pantry">The pantry</option>
-            <option value="best">Best selling</option>
-          </select>
+        <label className="admin-check">
+          <input type="checkbox" name="featured" checked={form.featured} onChange={update} />
+          Featured on the homepage
+        </label>
+        <label className="admin-check">
+          <input type="checkbox" name="bestseller" checked={form.bestseller} onChange={update} />
+          Best seller on the homepage
         </label>
         <label>Ingredients or composition<textarea name="ingredients" rows="3" value={form.ingredients} onChange={update} /></label>
         <label>Storage<textarea name="storage" rows="2" value={form.storage} onChange={update} /></label>
@@ -229,16 +254,30 @@ export function ProductForm() {
                 <img src={image.path} alt={image.alt} />
                 <figcaption>
                   {image.isMain ? "Main image" : <button type="button" onClick={() => makeMain(image.id)}>Make main</button>}
-                  <button type="button" onClick={() => removeImage(image.id)}>Remove</button>
+                  <label>
+                    Replace
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { stageFile(event.target.files?.[0], "replace", image.id); event.target.value = ""; }} />
+                  </label>
+                  <button type="button" onClick={() => { if (window.confirm("Remove this image?")) removeImage(image.id); }}>Remove</button>
                 </figcaption>
               </figure>
             ))}
           </div>
           <label className="admin-upload">
             Add an image
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { stageFile(event.target.files?.[0], "add"); event.target.value = ""; }} />
           </label>
-          <p className="quiet">JPEG, PNG or WebP, up to 2 MB. Six images at most. The preview appears after the file is saved.</p>
+          {pending ? (
+            <figure className="admin-preview">
+              <img src={pending.preview} alt="" />
+              <figcaption>
+                {pending.name} · {pending.mode === "replace" ? "Replaces the chosen image" : "New gallery image"}
+                <button className="btn" type="button" onClick={saveImage} disabled={busy}>{busy ? "Saving" : "Save image"}</button>
+                <button type="button" onClick={() => { URL.revokeObjectURL(pending.preview); setPending(null); }}>Cancel</button>
+              </figcaption>
+            </figure>
+          ) : null}
+          <p className="quiet">JPEG, PNG or WebP, up to 2 MB. Six images at most. The preview is shown before the file is saved.</p>
           <button className="text-button" type="button" onClick={removeProduct}>Delete product</button>
         </section>
       ) : null}

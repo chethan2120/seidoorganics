@@ -45,6 +45,8 @@ export function Enquiries({ kind }) {
           <option value="">All statuses</option>
           <option value="new">New</option>
           <option value="progress">In progress</option>
+          <option value="contacted">Contacted</option>
+          <option value="completed">Completed</option>
           <option value="resolved">Resolved</option>
         </select>
         <button className="btn" type="submit">Search</button>
@@ -77,6 +79,8 @@ export function Enquiries({ kind }) {
                 <select value={item.status} onChange={(event) => save(item, { status: event.target.value })}>
                   <option value="new">New</option>
                   <option value="progress">In progress</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="completed">Completed</option>
                   <option value="resolved">Resolved</option>
                 </select>
               </label>

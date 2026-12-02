@@ -56,7 +56,7 @@ export function Orders() {
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
-              <tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th></tr>
+              <tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th></tr>
             </thead>
             <tbody>
               {orders.map((order) => (
@@ -65,6 +65,7 @@ export function Orders() {
                   <td>{new Date(order.createdAt).toLocaleString("en-IN")}</td>
                   <td>{order.customer.name}<br />{order.customer.phone}</td>
                   <td>{formatINR(order.total)}</td>
+                  <td>{order.paymentStatus === "not_connected" ? "Not connected" : order.paymentStatus}</td>
                   <td>{orderLabel[order.status]}</td>
                 </tr>
               ))}

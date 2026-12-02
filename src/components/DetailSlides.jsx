@@ -67,6 +67,12 @@ export function DetailSlides() {
       }}
     >
       <div className="wrap">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">The range</p>
+            <h2>Food, shown as it is.</h2>
+          </div>
+        </div>
         <div
           className="detail-dots"
           role="tablist"

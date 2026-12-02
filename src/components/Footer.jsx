@@ -53,7 +53,7 @@ export function Footer() {
           <p className="footer-label">The pantry</p>
           <ul>
             {categories.map((category) => (
-              <li key={category.slug}><Link to={`/shop/${category.slug}`}>{category.name}</Link></li>
+              <li key={category.slug}><Link to={`/shop?category=${category.slug}`}>{category.name}</Link></li>
             ))}
           </ul>
         </div>
