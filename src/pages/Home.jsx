@@ -1,11 +1,13 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { categories } from "../data/catalogue";
 import { useCatalogue } from "../context/CatalogueContext";
 import { useBusiness } from "../context/SettingsContext";
 import { Faq } from "../components/Faq";
 import { HomeShelf } from "../components/HomeShelf";
+import { KitchenNotes } from "../components/KitchenNotes";
 import { Newsletter } from "../components/Newsletter";
+import { PantryBuild } from "../components/PantryBuild";
+import { PantryFind } from "../components/PantryFind";
+import { ProductFacts } from "../components/ProductFacts";
 import { Seo } from "../components/Seo";
 import { Testimonials } from "../components/Testimonials";
 import { WhySeido } from "../components/WhySeido";
@@ -31,7 +33,6 @@ function freshArrivals(list) {
 }
 
 export function Home() {
-  const [active, setActive] = useState(0);
   const { products, error } = useCatalogue();
   const business = useBusiness();
   const best = bySort(products, "bestseller", "bestsellerSort");
@@ -75,27 +76,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="categories" id="categories">
-        <div className="wrap">
-          <p className="eyebrow">Shop by category</p>
-          <h2>Shop by what you cook.</h2>
-          <div className="cat-rings">
-            {categories.map((category, index) => (
-              <Link
-                key={category.slug}
-                to={`/shop?category=${category.slug}`}
-                className={index === active ? "cat-ring is-on" : "cat-ring"}
-                onMouseEnter={() => setActive(index)}
-                onFocus={() => setActive(index)}
-              >
-                <img src={category.image} alt="" />
-                <strong>{category.name}</strong>
-                <em>{category.text}</em>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PantryFind />
 
       {error ? (
         <p className="form-error wrap">{error}</p>
@@ -114,32 +95,6 @@ export function Home() {
           empty="The desk has not marked any best sellers yet."
         />
       ) : null}
-
-      <section className="house-banner" id="introduction">
-        <img src="/images/look/house-land.jpg" alt="Fields and a farmhouse in warm evening light" />
-        <div className="house-banner-copy">
-          <p className="eyebrow on-dark">The house</p>
-          <h2>Where goodness lives.</h2>
-          <p>Seido Organics begins in Ferozepur, Punjab. The intention is natural food a household can keep, named for what it is.</p>
-          <Link className="btn btn-cream" to="/about">About the company</Link>
-        </div>
-      </section>
-
-      <section className="home-philo" id="philosophy">
-        <div className="home-philo-grid">
-          <div>
-            <p className="eyebrow">Our philosophy</p>
-            <h2>Good food begins with good intentions.</h2>
-            <p>
-              Organic food should be something a household can actually keep. Fewer claims, clearer food, and a range that can grow past the first market.
-            </p>
-            <Link className="btn" to="/about#philosophy">Read the philosophy</Link>
-          </div>
-          <figure>
-            <img src="/images/look/philosophy-still.jpg" alt="Wheat berries, flour, rice and plain paper sacks on a wooden table" />
-          </figure>
-        </div>
-      </section>
 
       {business.showNewArrivals !== false ? (
         <HomeShelf
@@ -169,7 +124,36 @@ export function Home() {
         />
       ) : null}
 
+      <section className="house-banner" id="introduction">
+        <img src="/images/look/house-land.jpg" alt="Fields and a farmhouse in warm evening light" />
+        <div className="house-banner-copy">
+          <p className="eyebrow on-dark">The house</p>
+          <h2>Where goodness lives.</h2>
+          <p>Seido Organics begins in Ferozepur, Punjab. The intention is natural food a household can keep, named for what it is.</p>
+          <Link className="btn btn-cream" to="/about">About the company</Link>
+        </div>
+      </section>
+
+      <section className="home-philo" id="philosophy">
+        <div className="home-philo-grid">
+          <div>
+            <p className="eyebrow">Our philosophy</p>
+            <h2>Good food begins with good intentions.</h2>
+            <p>
+              Organic food should be something a household can actually keep. Fewer claims, clearer food, and a range that can grow past the first market.
+            </p>
+            <Link className="btn" to="/about#philosophy">Read the philosophy</Link>
+          </div>
+          <figure>
+            <img src="/images/look/philosophy-still.jpg" alt="Wheat berries, flour, rice and plain paper sacks on a wooden table" />
+          </figure>
+        </div>
+      </section>
+
       <WhySeido />
+      <KitchenNotes products={products} />
+      <PantryBuild products={products} />
+      <ProductFacts products={products.some((product) => product.featured) ? products.filter((product) => product.featured) : products} />
       <Testimonials />
       <Faq />
       <Newsletter />
