@@ -39,18 +39,21 @@ export function CatalogueProvider({ children }) {
   const [error, setError] = useState("");
 
   const refresh = useCallback(() => {
+    function showSample() {
+      setProducts(presentSample());
+      setError("");
+    }
     return api("/api/products")
       .then((data) => {
-        setProducts((data.products || []).map(presentLive));
-        setError("");
-      })
-      .catch((err) => {
-        if (import.meta.env.BASE_URL !== "/") {
-          setProducts(presentSample());
-          setError("");
+        if (!Array.isArray(data?.products)) {
+          showSample();
           return;
         }
-        setError(err.message || "The pantry could not be loaded.");
+        setProducts(data.products.map(presentLive));
+        setError("");
+      })
+      .catch(() => {
+        showSample();
       })
       .finally(() => setReady(true));
   }, []);

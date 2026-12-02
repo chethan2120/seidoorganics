@@ -4,7 +4,17 @@ export async function api(path, options = {}) {
     headers["Content-Type"] = "application/json";
   }
   const response = await fetch(path, { ...options, headers, credentials: "include" });
-  const data = await response.json().catch(() => ({}));
+  const text = await response.text();
+  let data = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      const error = new Error("The request failed.");
+      error.status = response.status;
+      throw error;
+    }
+  }
   if (!response.ok) {
     const error = new Error(data.error || "The request failed.");
     error.status = response.status;
