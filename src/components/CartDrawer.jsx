@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { useBusiness } from "../context/SettingsContext";
 import { formatINR } from "../lib/money";
+import { chargeBreakdown } from "../lib/totals";
 import { Qty } from "./Qty";
 
 export function CartDrawer() {
   const { items, subtotal, setQty, remove, drawerOpen, closeDrawer } = useCart();
+  const business = useBusiness();
+  const charges = chargeBreakdown(subtotal, business);
   const [present, setPresent] = useState(false);
   const [shown, setShown] = useState(false);
 
@@ -82,6 +86,18 @@ export function CartDrawer() {
             <p>
               <span>Subtotal</span>
               <strong>{formatINR(subtotal)}</strong>
+            </p>
+            <p>
+              <span>Tax{charges.taxPercent ? ` (${charges.taxPercent}%)` : ""}</span>
+              <strong>{formatINR(charges.tax)}</strong>
+            </p>
+            <p>
+              <span>Delivery</span>
+              <strong>{formatINR(charges.delivery)}</strong>
+            </p>
+            <p className="is-total">
+              <span>Total</span>
+              <strong>{formatINR(charges.total)}</strong>
             </p>
             <Link className="btn" to="/checkout" onClick={closeDrawer}>
               Checkout

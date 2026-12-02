@@ -78,6 +78,22 @@ export const articles = [
       "Edit this piece when the dry-fruit packs have confirmed grades and places of purchase.",
     ],
   },
+  {
+    slug: "honey-on-the-morning-table",
+    title: "Honey on the morning table",
+    kicker: "The jar",
+    minutes: 3,
+    image: "/images/jar-honey-2.jpg",
+    alt: "A glass jar of honey beside an orange and blossoms",
+    standfirst:
+      "A short note on keeping a jar of honey for ordinary mornings. It is not a health claim, and it does not describe a hive.",
+    body: [
+      "Many kitchens keep honey for warm water, for a spoon beside breakfast, or for a guest who wants something sweet. The habit is simple, and it does not need a story about a particular farm.",
+      "A jar with a clean lid, away from a hot window, keeps the honey as it was when you opened it. If it sets, that is the honey thickening, not a fault in the jar.",
+      "Use the amount the table wants. Nothing in this note says honey is a medicine, or that one source is better than another.",
+      "Edit this piece when Seido Organics has a confirmed honey pack and a note that belongs to that jar.",
+    ],
+  },
 ];
 
 export function getArticle(slug) {

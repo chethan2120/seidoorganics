@@ -500,6 +500,7 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
     orderWhatsapp: String(req.body.orderWhatsapp || "").replace(/\D/g, ""),
     address: String(req.body.address || "").trim(),
     deliveryCharge: req.body.deliveryCharge,
+    taxPercent: req.body.taxPercent,
     lowStockThreshold: req.body.lowStockThreshold,
   });
   res.json({ settings });

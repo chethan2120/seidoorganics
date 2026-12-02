@@ -14,13 +14,14 @@ import { Standards } from "../components/Standards";
 import { Story } from "../components/Story";
 import { Testimonials } from "../components/Testimonials";
 import { WhySeido } from "../components/WhySeido";
+import { PromiseMarks } from "../components/PromiseMarks";
 
 export function Home() {
   const [active, setActive] = useState(0);
   const { products, error } = useCatalogue();
   const pantry = products.filter((product) => product.featured).slice(0, 6);
   const best = products.filter((product) => product.bestseller && !product.featured).slice(0, 6);
-  const posts = articles.slice(0, 3);
+  const posts = [...articles.slice(0, 3), articles[articles.length - 1]];
 
   return (
     <>
@@ -49,7 +50,7 @@ export function Home() {
             <Link className="btn" to="/shop">
               Explore our foods
             </Link>
-            <Link className="btn btn-line" to="/philosophy">
+            <Link className="btn btn-line light" to="/philosophy">
               Our philosophy
             </Link>
           </div>
@@ -60,37 +61,26 @@ export function Home() {
         </a>
       </section>
 
+      <section className="promise-strip" aria-label="What the pantry stands for">
+        <PromiseMarks />
+      </section>
+
       <TasteStrip />
       <DetailSlides />
 
-      <section className="intro" id="introduction">
+      <section className="featured">
         <div className="wrap">
-          <Reveal>
-            <p className="eyebrow">The house</p>
-            <h2>
-              Not just food.
-              <br />
-              A better way of living.
-            </h2>
+          <Reveal className="section-head">
+            <div>
+              <p className="eyebrow">The pantry</p>
+              <h2>A first selection.</h2>
+            </div>
+            <Link className="text-link" to="/shop">
+              All foods
+            </Link>
           </Reveal>
-          <div className="intro-grid">
-            <Reveal variant="left">
-              <p className="intro-lead">
-                Seido Organics exists to bring natural, thoughtfully chosen food into ordinary kitchens — and, in time, into more of them than one country can hold.
-              </p>
-            </Reveal>
-            <Reveal variant="right" delay={80}>
-              <p>
-                The mission is plain: organic food for every person. The work starts in India, from a registered address in Ferozepur, Punjab, with wheat, rice, spices, honey, dry fruits and the other staples a household actually uses.
-              </p>
-              <p>
-                This website is the shop and the statement. The catalogue you can browse is sample content, clearly marked, until the real products, packs and prices are confirmed.
-              </p>
-              <Link className="text-link" to="/about">
-                About the company
-              </Link>
-            </Reveal>
-          </div>
+          {error ? <p className="form-error">{error}</p> : null}
+          <ProductRail products={pantry} />
         </div>
       </section>
 
@@ -127,19 +117,34 @@ export function Home() {
         </div>
       </section>
 
-      <section className="featured">
+      <section className="intro" id="introduction">
         <div className="wrap">
-          <Reveal className="section-head">
-            <div>
-              <p className="eyebrow">The pantry</p>
-              <h2>A first selection.</h2>
-            </div>
-            <Link className="text-link" to="/shop">
-              All foods
-            </Link>
+          <Reveal>
+            <p className="eyebrow">The house</p>
+            <h2>
+              Not just food.
+              <br />
+              A better way of living.
+            </h2>
           </Reveal>
-          {error ? <p className="form-error">{error}</p> : null}
-          <ProductRail products={pantry} />
+          <div className="intro-grid">
+            <Reveal variant="left">
+              <p className="intro-lead">
+                Seido Organics exists to bring natural, thoughtfully chosen food into ordinary kitchens — and, in time, into more of them than one country can hold.
+              </p>
+            </Reveal>
+            <Reveal variant="right" delay={80}>
+              <p>
+                The mission is plain: organic food for every person. The work starts in India, from a registered address in Ferozepur, Punjab, with wheat, rice, spices, honey, dry fruits and the other staples a household actually uses.
+              </p>
+              <p>
+                This website is the shop and the statement. The catalogue you can browse is sample content, clearly marked, until the real products, packs and prices are confirmed.
+              </p>
+              <Link className="text-link" to="/about">
+                About the company
+              </Link>
+            </Reveal>
+          </div>
         </div>
       </section>
 
@@ -179,6 +184,19 @@ export function Home() {
 
       <WhySeido />
 
+      <section className="trust-band" aria-labelledby="trust-title">
+        <div className="wrap">
+          <Reveal>
+            <p className="eyebrow">What sets this pantry apart</p>
+            <h2 id="trust-title">A shop you can read before you trust it.</h2>
+            <p className="trust-lede">
+              The difference is on the card: the food, the pack, and the price. Marks that are still pending stay marked pending. The company can be reached in Ferozepur.
+            </p>
+          </Reveal>
+          <PromiseMarks />
+        </div>
+      </section>
+
       <Standards />
 
       <section className="journal-home" aria-labelledby="blogs-title">
@@ -186,7 +204,7 @@ export function Home() {
           <Reveal className="section-head">
             <div>
               <p className="eyebrow">Blogs</p>
-              <h2 id="blogs-title">Three notes from the journal.</h2>
+              <h2 id="blogs-title">Notes from the journal.</h2>
             </div>
             <Link className="text-link" to="/journal">
               All blogs
@@ -218,3 +236,4 @@ export function Home() {
     </>
   );
 }
+

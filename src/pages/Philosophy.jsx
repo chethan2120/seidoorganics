@@ -18,12 +18,12 @@ export function Philosophy() {
         description="Why Seido Organics: natural food, a careful first range, everyday cooking, and a wish to reach past one market."
       />
       <Mast
-        tone="mast-about"
+        tone="mast-why"
         eyebrow="Why us"
         title="Good food begins with good intentions."
         lede="Four reasons the company exists. Each one stays inside what Seido can actually say."
-        image="/images/hero-field.jpg"
-        alt="A golden wheat field in low evening light"
+        image="/images/spices.jpg"
+        alt="Whole and ground spices arranged on a pale wooden table"
       />
       <section className="why-page">
         <div className="wrap">
@@ -31,9 +31,14 @@ export function Philosophy() {
             <p>
               Seido Organics wants organic food to be something a household can keep. The range starts in India, from Village Mehma in Ferozepur, with wheat, rice, spices, honey, jaggery and dry fruits.
             </p>
-            <Link className="text-link" to="/about">
-              About the company
-            </Link>
+            <div className="why-page-actions">
+              <Link className="btn" to="/shop">
+                Browse the pantry <i aria-hidden="true">→</i>
+              </Link>
+              <Link className="text-link" to="/about">
+                About the company
+              </Link>
+            </div>
           </header>
           <div className="why-page-grid">
             {values.map((value, index) => (

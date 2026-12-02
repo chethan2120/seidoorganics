@@ -53,7 +53,7 @@ export const products = [
     featured: true,
     image: "/images/flour-scoop.jpg",
     alt: "A metal scoop resting in whole wheat flour",
-    summary: "Sample listing for everyday whole wheat flour.",
+    summary: "Everyday wheat flour for the daily roti.",
     detail:
       "Sample detail only. Use, milling and pack weight will be replaced when this flour is confirmed for sale. Nothing here is a specification.",
   },
@@ -66,7 +66,7 @@ export const products = [
     featured: false,
     image: "/images/flour-wheat.jpg",
     alt: "A close view of whole wheat berries",
-    summary: "Sample listing for cleaned wheat grain.",
+    summary: "Whole wheat berries for the home mill.",
     detail:
       "Sample detail only. Variety and cleaning notes are not confirmed. Edit this text with the real grain.",
   },
@@ -79,7 +79,7 @@ export const products = [
     featured: true,
     image: "/images/basmati.jpg",
     alt: "Long grain white rice in a bowl",
-    summary: "Sample listing for long grain basmati.",
+    summary: "Long grain rice for the everyday pot.",
     detail:
       "Sample detail only. Age, grain length and region are not stated because they have not been confirmed.",
   },
@@ -92,7 +92,7 @@ export const products = [
     featured: false,
     image: "/images/brown-rice.jpg",
     alt: "A close view of unpolished brown rice grains",
-    summary: "Sample listing for whole grain brown rice.",
+    summary: "Whole grain rice for a quieter bowl.",
     detail:
       "Sample detail only. Replace this with the confirmed grain and pack before publishing a price.",
   },
@@ -105,7 +105,7 @@ export const products = [
     featured: true,
     image: "/images/turmeric-powder.jpg",
     alt: "Ground turmeric in a small bowl beside fresh turmeric roots",
-    summary: "Sample listing for ground turmeric.",
+    summary: "Ground turmeric for the masala tin.",
     detail:
       "Sample detail only. Curcumin claims, origin and grind are not included until they are verified.",
   },
@@ -118,7 +118,7 @@ export const products = [
     featured: true,
     image: "/images/cumin.jpg",
     alt: "A dense close view of dried cumin seeds",
-    summary: "Sample listing for whole cumin.",
+    summary: "Whole cumin for tempering.",
     detail: "Sample detail only. Origin and grade will be added with the real lot.",
   },
   {
@@ -130,7 +130,7 @@ export const products = [
     featured: false,
     image: "/images/peppercorns.jpg",
     alt: "Whole black peppercorns in a stone bowl",
-    summary: "Sample listing for whole peppercorns.",
+    summary: "Whole peppercorns for the mill.",
     detail: "Sample detail only. No grade or estate is claimed.",
   },
   {
@@ -142,7 +142,7 @@ export const products = [
     featured: false,
     image: "/images/cinnamon-sticks.jpg",
     alt: "Cinnamon sticks on a white surface",
-    summary: "Sample listing for cinnamon sticks.",
+    summary: "Cinnamon sticks for the spice drawer.",
     detail: "Sample detail only. Species and origin are not confirmed.",
   },
   {
@@ -154,7 +154,7 @@ export const products = [
     featured: true,
     image: "/images/jar-honey-2.jpg",
     alt: "A glass jar of honey beside an orange and blossoms",
-    summary: "Sample listing for natural honey.",
+    summary: "Honey for the morning table.",
     detail:
       "Sample detail only. Floral source, moisture and harvest place are not stated. Add them only from the producer’s record.",
   },
@@ -167,7 +167,7 @@ export const products = [
     featured: false,
     image: "/images/jaggery.jpg",
     alt: "Blocks of jaggery on a small white plate",
-    summary: "Sample listing for solid jaggery.",
+    summary: "Solid jaggery for the sweet tin.",
     detail: "Sample detail only. Cane or palm source is not confirmed.",
   },
   {
@@ -179,7 +179,7 @@ export const products = [
     featured: true,
     image: "/images/almonds.jpg",
     alt: "A close pile of whole almonds",
-    summary: "Sample listing for whole almonds.",
+    summary: "Whole almonds for the pantry tin.",
     detail: "Sample detail only. Origin and grade are not confirmed.",
   },
   {
@@ -191,7 +191,7 @@ export const products = [
     featured: false,
     image: "/images/cashews.jpg",
     alt: "A close pile of whole cashews",
-    summary: "Sample listing for whole cashews.",
+    summary: "Whole cashews for the snack tin.",
     detail: "Sample detail only. Size grade and origin are not confirmed.",
   },
   {
@@ -203,7 +203,7 @@ export const products = [
     featured: false,
     image: "/images/raisins.jpg",
     alt: "Mixed raisins heaped in a glass bowl",
-    summary: "Sample listing for raisins.",
+    summary: "Raisins for the dry-fruit jar.",
     detail: "Sample detail only. Variety and dryness are not confirmed.",
   },
   {
@@ -215,7 +215,7 @@ export const products = [
     featured: false,
     image: "/images/moong.jpg",
     alt: "Green mung beans scattered on a pale surface",
-    summary: "Sample listing for whole green moong.",
+    summary: "Whole green moong for the dal pot.",
     detail: "Sample detail only. Split or whole, and the pack, will be confirmed with the lot.",
   },
 ];

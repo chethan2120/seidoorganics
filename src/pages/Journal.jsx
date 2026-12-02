@@ -11,12 +11,12 @@ export function Journal() {
         description="Notes on grains, everyday cooking and how to read a food label."
       />
       <Mast
-        tone="mast-about"
+        tone="mast-journal"
         eyebrow="Blogs"
         title="Notes from the pantry."
         lede="Short articles on storing grain, cooking a plain meal, and reading a label. Nothing here is a health claim."
-        image="/images/honeycomb.jpg"
-        alt="Golden honey dripping from a wooden dipper into an open jar"
+        image="/images/rice-bowl.jpg"
+        alt="A close view of raw rice grains"
       />
       <section className="blogs-page">
         <div className="wrap">

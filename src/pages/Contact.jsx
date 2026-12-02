@@ -67,31 +67,44 @@ export function Contact() {
         <div className="wrap">
           <div className="contact-frame">
           <aside className="contact-aside">
-            <img src="/images/bread-flour.jpg" alt="Loaves of bread and wheat ears on a floured wooden table" />
+            <div className="contact-map">
+              <iframe
+                title="Seido Organics on the map, Village Mehma, Ferozepur"
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(business.mapsQuery)}&z=14&output=embed`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <a href={maps} target="_blank" rel="noreferrer">Open in maps</a>
+            </div>
             <ul className="contact-list large">
               {business.phones.map((phone) => (
                 <li key={phone.tel}>
-                  <span>{phone.name}</span>
-                  <a href={`tel:${phone.tel}`}>{phone.display}</a>
+                  <a className="contact-chip" href={`tel:${phone.tel}`}>
+                    <span>{phone.name}</span>
+                    <strong>{phone.display}</strong>
+                  </a>
                 </li>
               ))}
               {business.emails.map((email) => (
                 <li key={email}>
-                  <span>Email</span>
-                  <a href={`mailto:${email}`}>{email}</a>
+                  <a className="contact-chip" href={`mailto:${email}`}>
+                    <span>Email</span>
+                    <strong>{email}</strong>
+                  </a>
                 </li>
               ))}
               <li>
-                <span>Address</span>
-                <address>
-                  {business.addressLines.map((line) => (
-                    <span key={line}>
-                      {line}
-                      <br />
-                    </span>
-                  ))}
-                </address>
-                <a className="text-link" href={maps}>Open in maps</a>
+                <a className="contact-chip" href={maps} target="_blank" rel="noreferrer">
+                  <span>Address</span>
+                  <strong>
+                    {business.addressLines.map((line) => (
+                      <span key={line}>
+                        {line}
+                        <br />
+                      </span>
+                    ))}
+                  </strong>
+                </a>
               </li>
             </ul>
           </aside>

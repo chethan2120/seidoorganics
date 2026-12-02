@@ -16,6 +16,7 @@ function merge(settings) {
     whatsappName: settings.whatsappName || brand.whatsappName,
     orderWhatsapp: settings.orderWhatsapp || "",
     deliveryCharge: Number(settings.deliveryCharge) || 0,
+    taxPercent: Number(settings.taxPercent) || 0,
   };
 }
 

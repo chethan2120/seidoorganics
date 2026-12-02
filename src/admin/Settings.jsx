@@ -13,6 +13,7 @@ const empty = {
   orderWhatsapp: "",
   address: "",
   deliveryCharge: "0",
+  taxPercent: "0",
   lowStockThreshold: "5",
 };
 
@@ -27,7 +28,13 @@ export function Settings() {
     api("/api/admin/settings")
       .then((data) => {
         setSmtp(data.smtp);
-        setForm({ ...empty, ...data.settings, deliveryCharge: String(data.settings.deliveryCharge), lowStockThreshold: String(data.settings.lowStockThreshold) });
+        setForm({
+          ...empty,
+          ...data.settings,
+          deliveryCharge: String(data.settings.deliveryCharge),
+          taxPercent: String(data.settings.taxPercent ?? 0),
+          lowStockThreshold: String(data.settings.lowStockThreshold),
+        });
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -79,7 +86,9 @@ export function Settings() {
         <label>WhatsApp order number<input name="orderWhatsapp" value={form.orderWhatsapp} onChange={update} /></label>
         <p className="quiet">Leave the order number empty until the business confirms which line should receive orders. The enquiry button will not be copied into it.</p>
         <label>Address<textarea name="address" rows="3" value={form.address} onChange={update} /></label>
-        <label>Delivery charge in rupees<input name="deliveryCharge" inputMode="numeric" value={form.deliveryCharge} onChange={update} /></label>
+        <label>Delivery charge in rupees<input name="deliveryCharge" inputMode="decimal" value={form.deliveryCharge} onChange={update} /></label>
+        <label>Tax percent<input name="taxPercent" inputMode="decimal" value={form.taxPercent} onChange={update} /></label>
+        <p className="quiet">Tax is a percent of the basket subtotal. Delivery is a flat rupee amount. Both appear in the cart, and 0 leaves that line at zero. Payment stays unconnected.</p>
         <label>Low-stock threshold<input name="lowStockThreshold" inputMode="numeric" value={form.lowStockThreshold} onChange={update} /></label>
         <button className="btn" type="submit">Save settings</button>
       </form>

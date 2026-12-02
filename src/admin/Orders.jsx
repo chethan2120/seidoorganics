@@ -160,6 +160,7 @@ export function OrderDetail() {
         </table>
       </div>
       <p>Subtotal {formatINR(order.subtotal)}</p>
+      <p>Tax {formatINR(order.tax || 0)}</p>
       <p>Delivery {formatINR(order.deliveryCharge)}</p>
       <p><strong>Total {formatINR(order.total)}</strong></p>
       <form className="stack-form" onSubmit={save}>

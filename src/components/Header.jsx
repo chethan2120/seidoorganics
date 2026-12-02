@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { IconBag, IconHeart, IconUser } from "./icons";
+import { ShopMenu } from "./ShopMenu";
 
 const links = [
   { to: "/", label: "Home", end: true },
@@ -19,6 +20,7 @@ export function Header() {
   const { count: saved } = useWishlist();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [shopMenu, setShopMenu] = useState(false);
 
   const overlayCapable = false;
 
@@ -26,6 +28,7 @@ export function Header() {
 
   useEffect(() => {
     setMenu(false);
+    setShopMenu(false);
     closeDrawer();
     setScrolled(window.scrollY > 16);
   }, [pathname, closeDrawer]);
@@ -49,7 +52,10 @@ export function Header() {
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key === "Escape") setMenu(false);
+      if (event.key === "Escape") {
+        setMenu(false);
+        setShopMenu(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -80,18 +86,38 @@ export function Header() {
   const wishLabel = saved ? `Wishlist, ${saved} ${saved === 1 ? "product" : "products"}` : "Wishlist";
 
   return (
-    <header className={solid ? "site-header is-solid" : "site-header"}>
+    <header className={solid ? "site-header is-solid" : "site-header"} onMouseLeave={() => setShopMenu(false)}>
       <div className="header-bar">
         <Link to="/" className="logo" aria-label="Seido Organics, home" onClick={onLogoClick}>
           <img src={solid ? "/brand/logo-dark.png" : "/brand/logo-light.png"} alt="" />
         </Link>
 
         <nav className="desk-nav" aria-label="Primary">
-          {links.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end}>
-              {item.label}
-            </NavLink>
-          ))}
+          {links.map((item) =>
+            item.to === "/shop" ? (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => (isActive ? "shop-trigger active" : "shop-trigger")}
+                aria-expanded={shopMenu}
+                onMouseEnter={() => setShopMenu(true)}
+                onFocus={() => setShopMenu(true)}
+                onClick={() => setShopMenu(true)}
+              >
+                {item.label}
+              </NavLink>
+            ) : (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onMouseEnter={() => setShopMenu(false)}
+                onFocus={() => setShopMenu(false)}
+              >
+                {item.label}
+              </NavLink>
+            ),
+          )}
         </nav>
 
         <div className="header-end">
@@ -113,6 +139,7 @@ export function Header() {
             aria-controls="mobile-nav"
             onClick={() => {
               closeDrawer();
+              setShopMenu(false);
               setMenu((open) => !open);
             }}
           >
@@ -121,13 +148,30 @@ export function Header() {
         </div>
       </div>
 
+      {shopMenu && !menu ? (
+        <div className="mega" onMouseEnter={() => setShopMenu(true)}>
+          <div className="wrap">
+            <ShopMenu onNavigate={() => setShopMenu(false)} />
+          </div>
+        </div>
+      ) : null}
+
       {menu ? (
         <nav className="mobile-nav" id="mobile-nav" aria-label="Mobile">
-          {links.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)}>
-              {item.label}
-            </NavLink>
-          ))}
+          {links.map((item) =>
+            item.to === "/shop" ? (
+              <div className="mobile-shop" key={item.to}>
+                <button type="button" aria-expanded={shopMenu} onClick={() => setShopMenu((open) => !open)}>
+                  Shop
+                </button>
+                {shopMenu ? <ShopMenu onNavigate={() => setMenu(false)} /> : null}
+              </div>
+            ) : (
+              <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)}>
+                {item.label}
+              </NavLink>
+            ),
+          )}
         </nav>
       ) : null}
     </header>

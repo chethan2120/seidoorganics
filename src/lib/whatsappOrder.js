@@ -10,9 +10,10 @@ export function orderWhatsappNumber(override) {
   return String(raw || "").replace(/\D/g, "");
 }
 
-export function buildOrderMessage({ customer, items, notes = "", deliveryCharge = null, quote = false, reference = "" }) {
+export function buildOrderMessage({ customer, items, notes = "", deliveryCharge = null, tax = 0, quote = false, reference = "" }) {
   const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
   const delivery = typeof deliveryCharge === "number" && deliveryCharge > 0 ? deliveryCharge : 0;
+  const taxAmount = typeof tax === "number" && tax > 0 ? tax : 0;
   const lines = [
     "Seido Organics — order request",
     "",
@@ -36,8 +37,11 @@ export function buildOrderMessage({ customer, items, notes = "", deliveryCharge 
   });
 
   lines.push("", quote ? "Subtotal: to be quoted" : `Subtotal: ${formatINR(subtotal)}`);
-  if (!quote && delivery > 0) lines.push(`Delivery: ${formatINR(delivery)}`);
-  lines.push(quote ? "Total: to be quoted" : `Total: ${formatINR(subtotal + delivery)}`);
+  if (!quote) {
+    lines.push(`Tax: ${formatINR(taxAmount)}`);
+    lines.push(`Delivery: ${formatINR(delivery)}`);
+  }
+  lines.push(quote ? "Total: to be quoted" : `Total: ${formatINR(subtotal + taxAmount + delivery)}`);
   if (notes.trim()) lines.push("", `Notes: ${notes.trim()}`);
   lines.push("", "Please send this message to submit the request. Opening WhatsApp does not place or confirm the order.");
   return lines.join("\n");

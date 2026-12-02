@@ -5,13 +5,15 @@ import { useWishlist } from "../context/WishlistContext";
 import { formatINR } from "../lib/money";
 import { IconHeart } from "./icons";
 
-export function ProductCard({ product, shelf = false }) {
+export function ProductCard({ product, shelf = false, catalogue = false }) {
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const [added, setAdded] = useState(false);
   const saved = has(product.slug);
 
   const out = Number(product.stock) === 0;
+  const compare = Number(product.comparePrice);
+  const showCompare = catalogue && compare > Number(product.samplePrice);
 
   function addOne() {
     if (out) return;
@@ -44,7 +46,10 @@ export function ProductCard({ product, shelf = false }) {
         </h3>
         {shelf ? (
           <div className="shelf-buy">
-            <strong>{formatINR(product.samplePrice)}</strong>
+            <p className="shelf-price">
+              <strong>{formatINR(product.samplePrice)}</strong>
+              <span>{product.samplePack}</span>
+            </p>
             <button className="btn" type="button" onClick={addOne} disabled={out}>
               {out ? "Out of stock" : added ? "Added" : "Add to cart"}
             </button>
@@ -53,19 +58,29 @@ export function ProductCard({ product, shelf = false }) {
           <>
             <p className="price-line">
               <strong>{formatINR(product.samplePrice)}</strong>
+              {showCompare ? <s>{formatINR(compare)}</s> : null}
               <span>{product.samplePack}</span>
             </p>
+            {catalogue ? <p className={out ? "stock-line is-out" : "stock-line"}>{out ? "Out of stock" : "In stock"}</p> : null}
             <p className="card-summary">{product.summary}</p>
             <div className="card-actions">
               <button className="btn" type="button" onClick={addOne} disabled={out}>
                 {out ? "Out of stock" : added ? "Added" : "Add to cart"}
               </button>
-              <Link className="text-link" to={`/product/${product.slug}`}>
-                View product
-              </Link>
-              <Link className="text-link" to={`/bulk?product=${product.slug}`}>
-                Bulk order
-              </Link>
+              {catalogue ? (
+                <Link className="btn btn-line" to={`/bulk?product=${product.slug}`}>
+                  Bulk order
+                </Link>
+              ) : (
+                <>
+                  <Link className="text-link" to={`/product/${product.slug}`}>
+                    View product
+                  </Link>
+                  <Link className="text-link" to={`/bulk?product=${product.slug}`}>
+                    Bulk order
+                  </Link>
+                </>
+              )}
             </div>
           </>
         )}

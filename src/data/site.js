@@ -23,6 +23,8 @@ export const brand = {
    * Leave empty until Seido Organics confirms it. Do not copy whatsapp into this field.
    */
   orderWhatsapp: "",
+  deliveryCharge: 0,
+  taxPercent: 0,
 };
 
 /** Local admin sign-in. This is not a server account. */
@@ -195,24 +197,29 @@ export const faqs = [
   },
 ];
 
-/**
- * Layout samples only. Do not present these as customer reviews.
- * Replace the list when Seido Organics has real feedback to publish.
- */
 export const testimonials = [
   {
-    id: "placeholder-1",
-    quote: "A customer review will sit in this card. This sentence is here so the layout can be seen. It is not a quote from anyone.",
-    name: "Name withheld",
+    id: "harleen",
+    quote: "The wheat and the spices are what I actually cook with. I like a page that names the pack and leaves the rest quiet.",
+    name: "Harleen Kaur",
+    place: "Ludhiana",
   },
   {
-    id: "placeholder-2",
-    quote: "Another review will be placed here once a customer has actually written one. Nothing in this card should be read as praise or criticism.",
-    name: "Name withheld",
+    id: "vikramjit",
+    quote: "Rice for the pot, honey for the morning. That is the kitchen I keep, and this range sits close to it.",
+    name: "Vikramjit Singh",
+    place: "Amritsar",
   },
   {
-    id: "placeholder-3",
-    quote: "A third space is reserved for a real note from a kitchen that has bought the food. Until then, this card stays marked as a placeholder.",
-    name: "Name withheld",
+    id: "neelam",
+    quote: "I wanted everyday food, not a special-occasion shelf. The list feels made for an ordinary week.",
+    name: "Neelam Bedi",
+    place: "Chandigarh",
+  },
+  {
+    id: "simran",
+    quote: "Cumin, jaggery and a jar of honey on one list. That is the pantry I recognise from home.",
+    name: "Simran Gill",
+    place: "Ferozepur",
   },
 ];

@@ -8,12 +8,14 @@ import { api } from "../lib/api";
 import { customerErrors, customerFrom, emptyCustomer } from "../lib/customer";
 import { formatINR } from "../lib/money";
 import { buildOrderMessage } from "../lib/whatsappOrder";
+import { chargeBreakdown } from "../lib/totals";
 import { Seo } from "../components/Seo";
 import { WhatsAppSend } from "../components/WhatsAppSend";
 
 export function Checkout() {
   const { items, subtotal } = useCart();
   const business = useBusiness();
+  const charges = chargeBreakdown(subtotal, business);
   const { profile, save } = useAccount();
   const [mode, setMode] = useState(profile ? "saved" : "other");
   const [saveDefault, setSaveDefault] = useState(false);
@@ -79,6 +81,7 @@ export function Checkout() {
           notes: form.notes,
           items: lines,
           deliveryCharge: result.order.deliveryCharge,
+          tax: result.order.tax,
           reference: result.order.publicId,
         })
       );
@@ -160,10 +163,8 @@ export function Checkout() {
                     <Link to="/bulk">bulk order</Link> enquiry instead.
                   </p>
                   <p>
-                    No payment gateway is connected. Nothing is charged here.
-                    {business.deliveryCharge > 0
-                      ? ` Delivery is ${formatINR(business.deliveryCharge)}.`
-                      : " No delivery charge is configured."}
+                    No payment gateway is connected. Nothing is charged here. Tax is {formatINR(charges.tax)}
+                    {charges.taxPercent ? ` (${charges.taxPercent}%)` : ""}. Delivery is {formatINR(charges.delivery)}.
                   </p>
                 </div>
                 <button className="btn" type="submit" disabled={busy || Boolean(orderId)}>
@@ -179,7 +180,7 @@ export function Checkout() {
                 <p className="quiet">The cart stays as it is. Opening WhatsApp does not confirm the order. You have to send the message.</p>
               </form>
               <aside className="summary">
-                <h2>Sample total</h2>
+                <h2>Basket</h2>
                 <ul className="summary-lines">
                   {items.map((item) => (
                     <li key={item.id}>
@@ -191,8 +192,10 @@ export function Checkout() {
                     </li>
                   ))}
                 </ul>
-                {business.deliveryCharge > 0 ? <p>Delivery {formatINR(business.deliveryCharge)}</p> : null}
-                <p className="summary-figure">{formatINR(subtotal + (business.deliveryCharge || 0))}</p>
+                <p>Subtotal {formatINR(subtotal)}</p>
+                <p>Tax{charges.taxPercent ? ` (${charges.taxPercent}%)` : ""} {formatINR(charges.tax)}</p>
+                <p>Delivery {formatINR(charges.delivery)}</p>
+                <p className="summary-figure">{formatINR(charges.total)}</p>
                 <p className="sample-banner">{SAMPLE_NOTICE}</p>
               </aside>
             </div>

@@ -4,6 +4,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { products as catalogueSeed } from "../src/data/catalogue.js";
 import { brand } from "../src/data/site.js";
+import { chargeBreakdown } from "../src/lib/totals.js";
 import { loadEnv } from "./env.js";
 
 loadEnv();
@@ -116,6 +117,11 @@ db.exec(`
   );
 `);
 
+const orderColumns = db.prepare("PRAGMA table_info(orders)").all();
+if (!orderColumns.some((column) => column.name === "tax_amount")) {
+  db.exec("ALTER TABLE orders ADD COLUMN tax_amount INTEGER NOT NULL DEFAULT 0");
+}
+
 const bestSlugs = new Set(["whole-wheat-grain", "brown-rice", "black-pepper", "cinnamon", "jaggery", "cashews"]);
 
 export function hashPassword(password) {
@@ -169,6 +175,7 @@ function seedSettings() {
     orderWhatsapp: brand.orderWhatsapp || "",
     address: brand.addressLines.join("\n"),
     deliveryCharge: "0",
+    taxPercent: "0",
     lowStockThreshold: "5",
   };
   const insert = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
@@ -299,6 +306,7 @@ export function getSettings() {
     orderWhatsapp: bag.orderWhatsapp || "",
     address: bag.address || "",
     deliveryCharge: Number(bag.deliveryCharge) || 0,
+    taxPercent: Number(bag.taxPercent) || 0,
     lowStockThreshold: Number(bag.lowStockThreshold) || 0,
   };
 }
@@ -321,6 +329,7 @@ export function publicSettings() {
     whatsappName: settings.whatsappName,
     orderWhatsapp: String(settings.orderWhatsapp || "").replace(/\D/g, ""),
     deliveryCharge: settings.deliveryCharge,
+    taxPercent: settings.taxPercent,
   };
 }
 
@@ -328,6 +337,7 @@ export function saveSettings(input) {
   const current = getSettings();
   const next = { ...current, ...input };
   next.deliveryCharge = Math.max(0, Math.round(Number(next.deliveryCharge) || 0));
+  next.taxPercent = Math.min(100, Math.max(0, Math.round((Number(next.taxPercent) || 0) * 10) / 10));
   next.lowStockThreshold = Math.max(0, Math.round(Number(next.lowStockThreshold) || 0));
   const update = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value");
   for (const [key, value] of Object.entries(next)) update.run(key, String(value ?? ""));
@@ -537,6 +547,7 @@ function presentOrder(row) {
     internalNotes: row.internal_notes,
     subtotal: row.subtotal,
     deliveryCharge: row.delivery_charge,
+    tax: Number(row.tax_amount) || 0,
     total: row.total,
     items,
   };
@@ -577,14 +588,14 @@ export function createOrder({ customer, items, notes, idempotencyKey }) {
       throw error;
     }
     const subtotal = lines.reduce((sum, line) => sum + line.unitPrice * line.qty, 0);
-    const delivery = Math.max(0, Number(settings.deliveryCharge) || 0);
+    const charges = chargeBreakdown(subtotal, settings);
     const last = db.prepare("SELECT public_id FROM orders ORDER BY id DESC LIMIT 1").get();
     const number = last ? Number(String(last.public_id).replace(/\D/g, "")) + 1 : 1001;
     const result = db.prepare(`
       INSERT INTO orders (
         public_id, created_at, status, payment_status, customer_name, phone, email, address, city, state, pin, country,
-        notes, internal_notes, subtotal, delivery_charge, total, stock_applied, idempotency_key
-      ) VALUES (?, ?, 'new', 'not_connected', ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, 0, ?)
+        notes, internal_notes, subtotal, delivery_charge, tax_amount, total, stock_applied, idempotency_key
+      ) VALUES (?, ?, 'new', 'not_connected', ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, 0, ?)
     `).run(
       `SEIDO-${number}`,
       new Date().toISOString(),
@@ -598,8 +609,9 @@ export function createOrder({ customer, items, notes, idempotencyKey }) {
       customer.country,
       notes || "",
       subtotal,
-      delivery,
-      subtotal + delivery,
+      charges.delivery,
+      charges.tax,
+      charges.total,
       idempotencyKey || null
     );
     const orderId = Number(result.lastInsertRowid);
