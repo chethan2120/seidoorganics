@@ -114,8 +114,8 @@ export function Shop() {
         eyebrow="Shop"
         title={category ? category.name : "The pantry."}
         lede={category ? category.text : "Wheat, rice, spices, honey and dry fruits, listed as named. Read each page before you buy."}
-        image="/images/spices-bowls.jpg"
-        alt="Ground spices and whole seeds arranged on spoons"
+        image="/images/rice-bowl.jpg"
+        alt="A close view of raw rice grains"
         action={
           category ? null : (
             <a className="btn" href="#catalogue">

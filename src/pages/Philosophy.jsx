@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { values } from "../data/site";
 import { Mast } from "../components/Mast";
+import { PromiseMarks } from "../components/PromiseMarks";
 import { Seo } from "../components/Seo";
 
 const photos = [
@@ -51,6 +52,9 @@ export function Philosophy() {
                 </div>
               </article>
             ))}
+          </div>
+          <div className="why-page-marks">
+            <PromiseMarks />
           </div>
         </div>
       </section>

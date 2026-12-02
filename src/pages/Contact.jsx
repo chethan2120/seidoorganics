@@ -57,10 +57,10 @@ export function Contact() {
       <Mast
         tone="mast-contact"
         eyebrow="Contact"
-        title="Write, or call."
-        lede="The people and the address. The form saves your message for the desk. It does not send email by itself."
-        image="/images/honeycomb-drip.jpg"
-        alt="Honey dripping across a wooden dipper"
+        title="Write to the desk."
+        lede="Call, email, or leave a note. The form is saved for the people at Seido. It does not send email by itself."
+        image="/images/wheat-ears.jpg"
+        alt="Wheat ears in warm field light"
         logo
       />
       <section className="contact-page">

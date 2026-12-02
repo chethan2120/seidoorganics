@@ -4,18 +4,25 @@ import { ProductCard } from "./ProductCard";
 export function ProductRail({ products }) {
   const [start, setStart] = useState(0);
   const [visible, setVisible] = useState(6);
+  const [phone, setPhone] = useState(false);
   const count = products.length;
 
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1100px)");
     const mid = window.matchMedia("(min-width: 720px)");
-    const sync = () => setVisible(wide.matches ? 6 : mid.matches ? 3 : 2);
+    const narrow = window.matchMedia("(max-width: 719px)");
+    const sync = () => {
+      setPhone(narrow.matches);
+      setVisible(wide.matches ? 6 : mid.matches ? 3 : 2);
+    };
     sync();
     wide.addEventListener("change", sync);
     mid.addEventListener("change", sync);
+    narrow.addEventListener("change", sync);
     return () => {
       wide.removeEventListener("change", sync);
       mid.removeEventListener("change", sync);
+      narrow.removeEventListener("change", sync);
     };
   }, []);
 
@@ -27,6 +34,18 @@ export function ProductRail({ products }) {
   }
 
   if (!count) return null;
+
+  if (phone) {
+    return (
+      <div className="rail rail-scroll">
+        <div className="rail-track">
+          {products.map((product) => (
+            <ProductCard key={product.slug} product={product} shelf />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rail">

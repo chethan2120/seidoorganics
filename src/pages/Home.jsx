@@ -8,20 +8,15 @@ import { Newsletter } from "../components/Newsletter";
 import { ProductRail } from "../components/ProductRail";
 import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
-import { DetailSlides } from "../components/DetailSlides";
-import { TasteStrip } from "../components/TasteStrip";
-import { Standards } from "../components/Standards";
 import { Story } from "../components/Story";
 import { Testimonials } from "../components/Testimonials";
 import { WhySeido } from "../components/WhySeido";
-import { PromiseMarks } from "../components/PromiseMarks";
 
 export function Home() {
   const [active, setActive] = useState(0);
   const { products, error } = useCatalogue();
   const pantry = products.filter((product) => product.featured).slice(0, 6);
-  const best = products.filter((product) => product.bestseller && !product.featured).slice(0, 6);
-  const posts = [...articles.slice(0, 3), articles[articles.length - 1]];
+  const posts = articles.slice(0, 3);
 
   return (
     <>
@@ -34,53 +29,40 @@ export function Home() {
         <div className="hero-bg">
           <img src="/images/hero-field.jpg" alt="A golden wheat field in low evening light" fetchPriority="high" width="1600" height="900" />
         </div>
-        <div className="hero-copy hero-card">
-          <p className="eyebrow on-dark">
-            Seido Organics · Punjab
-          </p>
+        <div className="hero-copy">
+          <p className="eyebrow on-dark">Seido Organics · Punjab</p>
           <h1>
-            <span className="line">Goodness Grown</span>
-            <span className="line italic">Naturally.</span>
+            <span className="line">Goodness grown naturally.</span>
+            <span className="line italic">Nourishment made for everyone.</span>
           </h1>
-          <p className="hero-sub">Nourishment made for everyone.</p>
           <p className="hero-support">
-            Wheat, rice, spices, honey and dry fruits for an everyday kitchen. The company begins in Punjab.
+            Bringing the goodness of nature closer to everyday life through thoughtfully selected food.
           </p>
           <div className="hero-actions">
-            <Link className="btn" to="/shop">
-              Explore our foods
-            </Link>
-            <Link className="btn btn-line light" to="/philosophy">
-              Our philosophy
-            </Link>
+            <Link className="btn" to="/shop">Shop now</Link>
           </div>
         </div>
-        <a className="scroll-ind" href="#introduction">
-          <span>Scroll</span>
-          <i />
-        </a>
       </section>
 
-      <section className="promise-strip" aria-label="What the pantry stands for">
-        <PromiseMarks />
-      </section>
-
-      <TasteStrip />
-      <DetailSlides />
-
-      <section className="featured">
+      <section className="intro" id="introduction">
         <div className="wrap">
-          <Reveal className="section-head">
-            <div>
-              <p className="eyebrow">The pantry</p>
-              <h2>A first selection.</h2>
-            </div>
-            <Link className="text-link" to="/shop">
-              All foods
-            </Link>
+          <Reveal>
+            <p className="eyebrow">The house</p>
+            <h2>Food for an ordinary kitchen.</h2>
           </Reveal>
-          {error ? <p className="form-error">{error}</p> : null}
-          <ProductRail products={pantry} />
+          <div className="intro-grid">
+            <Reveal variant="left">
+              <p className="intro-lead">
+                Seido Organics begins in Ferozepur, Punjab. The intention is natural food a household can keep, named for what it is.
+              </p>
+            </Reveal>
+            <Reveal variant="right" delay={80}>
+              <p>
+                Wheat, rice, spices, honey and dry fruits. The packs and prices on this shop are samples until each one is confirmed. Marks that are still pending stay marked pending.
+              </p>
+              <Link className="text-link" to="/about">About the company</Link>
+            </Reveal>
+          </div>
         </div>
       </section>
 
@@ -117,53 +99,24 @@ export function Home() {
         </div>
       </section>
 
-      <section className="intro" id="introduction">
-        <div className="wrap">
-          <Reveal>
-            <p className="eyebrow">The house</p>
-            <h2>
-              Not just food.
-              <br />
-              A better way of living.
-            </h2>
-          </Reveal>
-          <div className="intro-grid">
-            <Reveal variant="left">
-              <p className="intro-lead">
-                Seido Organics exists to bring natural, thoughtfully chosen food into ordinary kitchens — and, in time, into more of them than one country can hold.
-              </p>
-            </Reveal>
-            <Reveal variant="right" delay={80}>
-              <p>
-                The mission is plain: organic food for every person. The work starts in India, from a registered address in Ferozepur, Punjab, with wheat, rice, spices, honey, dry fruits and the other staples a household actually uses.
-              </p>
-              <p>
-                This website is the shop and the statement. The catalogue you can browse is sample content, clearly marked, until the real products, packs and prices are confirmed.
-              </p>
-              <Link className="text-link" to="/about">
-                About the company
-              </Link>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <section className="featured best-shelf">
+      <section className="featured">
         <div className="wrap">
           <Reveal className="section-head">
             <div>
-              <p className="eyebrow">Best selling</p>
-              <h2>Another <em>six</em> from the shelf.</h2>
+              <p className="eyebrow">Featured</p>
+              <h2>A first selection.</h2>
             </div>
-            <Link className="text-link" to="/shop">
-              All foods
-            </Link>
+            <Link className="text-link" to="/shop">All foods</Link>
           </Reveal>
-          <ProductRail products={best} />
+          {error ? <p className="form-error">{error}</p> : null}
+          <ProductRail products={pantry} />
         </div>
       </section>
 
-      <section className="philosophy-band">
+      <Story />
+      <WhySeido />
+
+      <section className="philosophy-band" id="philosophy">
         <div className="wrap philosophy-grid">
           <Reveal>
             <p className="eyebrow on-dark">Our philosophy</p>
@@ -171,44 +124,24 @@ export function Home() {
           </Reveal>
           <Reveal delay={80}>
             <p>
-              Seido Organics wants organic food to be something a household can actually keep, not a special occasion. The intention is a calmer relationship with what people eat: fewer claims, clearer food, and a range that can grow past the first market.
+              Organic food should be something a household can actually keep, not a special occasion. Fewer claims, clearer food, and a range that can grow past the first market.
             </p>
-            <Link className="btn btn-line light" to="/philosophy">
-              Read the philosophy
-            </Link>
+            <Link className="btn btn-line light" to="/about#philosophy">Read the philosophy</Link>
           </Reveal>
         </div>
       </section>
 
-      <Story />
+      <Testimonials />
+      <Faq />
 
-      <WhySeido />
-
-      <section className="trust-band" aria-labelledby="trust-title">
-        <div className="wrap">
-          <Reveal>
-            <p className="eyebrow">What sets this pantry apart</p>
-            <h2 id="trust-title">A shop you can read before you trust it.</h2>
-            <p className="trust-lede">
-              The difference is on the card: the food, the pack, and the price. Marks that are still pending stay marked pending. The company can be reached in Ferozepur.
-            </p>
-          </Reveal>
-          <PromiseMarks />
-        </div>
-      </section>
-
-      <Standards />
-
-      <section className="journal-home" aria-labelledby="blogs-title">
+      <section className="journal-home" aria-labelledby="journal-title">
         <div className="wrap">
           <Reveal className="section-head">
             <div>
-              <p className="eyebrow">Blogs</p>
-              <h2 id="blogs-title">Notes from the journal.</h2>
+              <p className="eyebrow">Journal</p>
+              <h2 id="journal-title">Notes from the kitchen.</h2>
             </div>
-            <Link className="text-link" to="/journal">
-              All blogs
-            </Link>
+            <Link className="text-link" to="/about#journal">On the about page</Link>
           </Reveal>
           <div className="blog-grid">
             {posts.map((article) => (
@@ -216,9 +149,7 @@ export function Home() {
                 <Link to={`/journal/${article.slug}`}>
                   <img src={article.image} alt={article.alt} loading="lazy" />
                   <div>
-                    <p className="eyebrow">
-                      {article.kicker} · {article.minutes} min
-                    </p>
+                    <p className="eyebrow">{article.kicker} · {article.minutes} min</p>
                     <h3>{article.title}</h3>
                     <p>{article.standfirst}</p>
                     <span className="text-link">Read more</span>
@@ -230,10 +161,7 @@ export function Home() {
         </div>
       </section>
 
-      <Testimonials />
-      <Faq />
       <Newsletter />
     </>
   );
 }
-

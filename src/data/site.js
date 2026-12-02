@@ -49,8 +49,6 @@ export const footerVisit = [
   { to: "/", label: "Home" },
   { to: "/shop", label: "Shop" },
   { to: "/about", label: "About Us" },
-  { to: "/philosophy", label: "Why Us" },
-  { to: "/journal", label: "Blogs" },
   { to: "/contact", label: "Contact" },
 ];
 

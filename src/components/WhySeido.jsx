@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { PromiseMarks } from "./PromiseMarks";
 
 const reasons = [
   {
@@ -50,31 +49,19 @@ const reasons = [
   },
 ];
 
-export function WhySeido() {
+export function WhySeido({ titleId = "why-title" }) {
   const [active, setActive] = useState(0);
   const reason = reasons[active];
 
   return (
-    <section className="why-panel why-choose" aria-labelledby="why-title">
+    <section className="why-panel why-choose" aria-labelledby={titleId}>
       <div className="wrap">
         <header className="why-choose-head">
-          <p className="eyebrow">Why choose us</p>
-          <h2 id="why-title">Goodness you can trust</h2>
-          <p>From carefully selected ingredients to the goodness delivered to your home, discover what makes us different.</p>
+          <p className="eyebrow">Why Seido</p>
+          <h2 id={titleId}>Goodness you can trust</h2>
+          <p>Five notes on the pantry. The picture and the writing change with the line you choose.</p>
         </header>
         <div className="why-choose-grid">
-          <article className="why-feature" id="why-panel" role="tabpanel" aria-labelledby={`why-tab-${reason.n}`}>
-            <img key={reason.image} src={reason.image} alt={reason.alt} />
-            <div className="why-feature-copy">
-              <p className="eyebrow on-dark">{reason.n}</p>
-              <h3>{reason.title}</h3>
-              <p>{reason.text}</p>
-              <p>{reason.more}</p>
-              <Link className="why-explore" to={reason.to}>
-                Explore this <i aria-hidden="true">→</i>
-              </Link>
-            </div>
-          </article>
           <div className="why-picks" role="tablist" aria-label="Why choose Seido">
             {reasons.map((item, index) => (
               <button
@@ -90,14 +77,22 @@ export function WhySeido() {
                 <span>{item.n}</span>
                 <span>
                   <strong>{item.title}</strong>
-                  {index === active ? <em>{item.text}</em> : null}
                 </span>
               </button>
             ))}
           </div>
-        </div>
-        <div className="why-marks">
-          <PromiseMarks />
+          <article className="why-feature" id="why-panel" role="tabpanel" aria-labelledby={`why-tab-${reason.n}`}>
+            <img key={reason.image} src={reason.image} alt={reason.alt} />
+            <div className="why-feature-copy">
+              <p className="eyebrow on-dark">{reason.n}</p>
+              <h3>{reason.title}</h3>
+              <p>{reason.text}</p>
+              <p>{reason.more}</p>
+              <Link className="why-explore" to={reason.to}>
+                Explore this <i aria-hidden="true">→</i>
+              </Link>
+            </div>
+          </article>
         </div>
       </div>
     </section>
