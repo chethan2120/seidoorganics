@@ -1,13 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { categories } from "../data/catalogue";
 import { useCatalogue } from "../context/CatalogueContext";
 import { useBusiness } from "../context/SettingsContext";
 import { Faq } from "../components/Faq";
 import { HomeShelf } from "../components/HomeShelf";
-import { KitchenNotes } from "../components/KitchenNotes";
 import { Newsletter } from "../components/Newsletter";
-import { PantryBuild } from "../components/PantryBuild";
-import { PantryFind } from "../components/PantryFind";
-import { ProductFacts } from "../components/ProductFacts";
 import { Seo } from "../components/Seo";
 import { Testimonials } from "../components/Testimonials";
 import { WhySeido } from "../components/WhySeido";
@@ -33,6 +31,7 @@ function freshArrivals(list) {
 }
 
 export function Home() {
+  const [active, setActive] = useState(0);
   const { products, error } = useCatalogue();
   const business = useBusiness();
   const best = bySort(products, "bestseller", "bestsellerSort");
@@ -76,7 +75,28 @@ export function Home() {
         </div>
       </section>
 
-      <PantryFind />
+      <section className="categories" id="categories">
+        <div className="wrap">
+          <p className="eyebrow">Shop by category</p>
+          <h2>Shop by what you cook.</h2>
+          <p className="quiet">Six parts of the range. Choose one and the shop opens on that shelf.</p>
+          <div className="cat-rings">
+            {categories.map((category, index) => (
+              <Link
+                key={category.slug}
+                to={`/shop?category=${category.slug}`}
+                className={index === active ? "cat-ring is-on" : "cat-ring"}
+                onMouseEnter={() => setActive(index)}
+                onFocus={() => setActive(index)}
+              >
+                <img src={category.image} alt="" />
+                <strong>{category.name}</strong>
+                <em>{category.text}</em>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {error ? (
         <p className="form-error wrap">{error}</p>
@@ -93,34 +113,6 @@ export function Home() {
           linkLabel="View all"
           products={best}
           empty="The desk has not marked any best sellers yet."
-        />
-      ) : null}
-
-      {business.showNewArrivals !== false ? (
-        <HomeShelf
-          id="new-arrivals"
-          tone="shelf-new"
-          eyebrow="New arrivals"
-          title="Added after the first catalogue."
-          note="Only products with a later creation date appear here."
-          to="/shop?view=new"
-          linkLabel="View all"
-          products={arrivals}
-          empty="No product has been added since the catalogue was first set."
-        />
-      ) : null}
-
-      {business.showFeatured !== false ? (
-        <HomeShelf
-          id="featured-shelf"
-          tone="shelf-feature"
-          eyebrow="Featured"
-          title="A first selection."
-          note="Selected by the desk for the front of the shop."
-          to="/shop?view=featured"
-          linkLabel="View all"
-          products={featured}
-          empty="The desk has not marked any featured products yet."
         />
       ) : null}
 
@@ -150,10 +142,35 @@ export function Home() {
         </div>
       </section>
 
+      {business.showNewArrivals !== false ? (
+        <HomeShelf
+          id="new-arrivals"
+          tone="shelf-new"
+          eyebrow="New arrivals"
+          title="Added after the first catalogue."
+          note="Only products with a later creation date appear here."
+          to="/shop?view=new"
+          linkLabel="View all"
+          products={arrivals}
+          empty="No product has been added since the catalogue was first set."
+        />
+      ) : null}
+
+      {business.showFeatured !== false ? (
+        <HomeShelf
+          id="featured-shelf"
+          tone="shelf-feature"
+          eyebrow="Featured"
+          title="A first selection."
+          note="Selected by the desk for the front of the shop."
+          to="/shop?view=featured"
+          linkLabel="View all"
+          products={featured}
+          empty="The desk has not marked any featured products yet."
+        />
+      ) : null}
+
       <WhySeido />
-      <KitchenNotes products={products} />
-      <PantryBuild products={products} />
-      <ProductFacts products={products.some((product) => product.featured) ? products.filter((product) => product.featured) : products} />
       <Testimonials />
       <Faq />
       <Newsletter />
