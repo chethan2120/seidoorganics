@@ -1,11 +1,22 @@
 import { useMemo } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import { categories, getCategory } from "../data/catalogue";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
+import { getCategory } from "../data/catalogue";
 import { useCatalogue } from "../context/CatalogueContext";
 import { ProductCard } from "../components/ProductCard";
+import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
 
 const PAGE_SIZE = 8;
+
+const shopTabs = [
+  { slug: "", label: "All" },
+  { slug: "wheat", label: "Wheat Flour" },
+  { slug: "rice", label: "Rice" },
+  { slug: "spices", label: "Spices" },
+  { slug: "honey", label: "Honey" },
+  { slug: "dry-fruits", label: "Dry Fruits" },
+  { slug: "essentials", label: "Others" },
+];
 
 export function Shop() {
   const { products, error } = useCatalogue();
@@ -29,17 +40,12 @@ export function Shop() {
     [products],
   );
 
-  const bounds = useMemo(() => {
-    const values = products.map((product) => Number(product.samplePrice) || 0);
-    if (!values.length) return { low: 0, high: 0 };
-    return { low: Math.min(...values), high: Math.max(...values) };
-  }, [products]);
-
   const filtered = useMemo(() => {
     let list = ranked;
     if (category) list = list.filter((product) => product.category === category.slug);
     if (view === "bestsellers") list = list.filter((product) => product.bestseller);
     if (view === "featured") list = list.filter((product) => product.featured);
+    if (view === "new") list = list.filter((product) => product.newArrival);
     const needle = q.trim().toLowerCase();
     if (needle) {
       list = list.filter((product) => `${product.name} ${product.summary || ""} ${product.samplePack || ""}`.toLowerCase().includes(needle));
@@ -77,24 +83,6 @@ export function Shop() {
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-  const filtering = Boolean(categoryParam || view || q || min || max || stock || kind || (sort && sort !== (view === "new" ? "newest" : "")));
-
-  function setView(value) {
-    const next = new URLSearchParams(params);
-    if (!value) next.delete("view");
-    else next.set("view", value);
-    if (value === "new") next.set("sort", "newest");
-    next.delete("page");
-    setParams(next, { replace: true });
-  }
-
-  function setFilter(key, value) {
-    const next = new URLSearchParams(params);
-    if (!value) next.delete(key);
-    else next.set(key, value);
-    next.delete("page");
-    setParams(next, { replace: true });
-  }
 
   function goPage(nextPage) {
     const next = new URLSearchParams(params);
@@ -108,7 +96,7 @@ export function Shop() {
     if (!slug) next.delete("category");
     else next.set("category", slug);
     next.delete("page");
-    setParams(next);
+    setParams(next, { replace: true });
   }
 
   return (
@@ -122,193 +110,64 @@ export function Shop() {
         <div className="photo-banner-copy">
           <p className="eyebrow on-dark hero-rise">Shop</p>
           <h1 className="hero-rise delay-1">
-            {category ? category.name : (
-              <>
-                <span className="pane-line">Shop organic.</span>
-                <span className="pane-line">Live healthier.</span>
-              </>
-            )}
+            <span className="pane-line">Shop organic.</span>
+            <span className="pane-line">Live healthier.</span>
           </h1>
-          <p className="hero-rise delay-2">
-            {category ? category.text : "Nature’s best, delivered to your home."}
-          </p>
+          <p className="hero-rise delay-2">Nature’s best, delivered to your home.</p>
           <a className="btn hero-rise delay-3" href="#catalogue">Explore products</a>
         </div>
       </header>
       <div className="wrap shop-pills" role="tablist" aria-label="Categories">
-        <button type="button" className={!categoryParam ? "is-on" : undefined} aria-pressed={!categoryParam} onClick={() => setCategory("")}>All</button>
-        {categories.map((item) => (
-          <button
-            key={item.slug}
-            type="button"
-            className={item.slug === categoryParam ? "is-on" : undefined}
-            aria-pressed={item.slug === categoryParam}
-            onClick={() => setCategory(item.slug)}
-          >
-            {item.name.replace(" & ", " ").replace("More Organic ", "")}
-          </button>
-        ))}
+        {shopTabs.map((item) => {
+          const on = item.slug ? item.slug === categoryParam : !categoryParam;
+          return (
+            <button
+              key={item.label}
+              type="button"
+              role="tab"
+              className={on ? "is-on" : undefined}
+              aria-selected={on}
+              onClick={() => setCategory(item.slug)}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
       <section className="shop-page" id="catalogue">
-        <div className="wrap shop-layout">
-          <aside className="shop-filters" aria-label="Filter the pantry">
-            <div className="shop-filter-head">
-              <h2>Filter</h2>
-              {filtering ? <Link to="/shop">Clear all</Link> : null}
+        <div className="wrap shop-results">
+          <p className="quiet shop-count">
+            {unknown
+              ? "That category is not in the catalogue."
+              : `${filtered.length} ${filtered.length === 1 ? "product" : "products"}`}
+          </p>
+          {error ? <p className="form-error">{error}</p> : null}
+          {unknown || filtered.length === 0 ? (
+            <p className="quiet">Nothing is listed in this category yet.</p>
+          ) : (
+            <div className="catalogue-grid">
+              {visible.map((product, index) => (
+                <Reveal key={product.slug} delay={Math.min(index, 3) * 90}>
+                  <ProductCard product={product} catalogue />
+                </Reveal>
+              ))}
             </div>
-
-            <details open>
-              <summary>Categories</summary>
-              <div className="filter-list">
-                <button type="button" className={!categoryParam ? "is-on" : undefined} aria-pressed={!categoryParam} onClick={() => setCategory("")}>
-                  All products
+          )}
+          {pages > 1 ? (
+            <nav className="shop-pages" aria-label="Catalogue pages">
+              <button type="button" onClick={() => goPage(safePage - 1)} disabled={safePage <= 1}>
+                Previous
+              </button>
+              {Array.from({ length: pages }, (_, index) => (
+                <button key={index + 1} type="button" className={safePage === index + 1 ? "is-on" : undefined} onClick={() => goPage(index + 1)} aria-current={safePage === index + 1 ? "page" : undefined}>
+                  {index + 1}
                 </button>
-                {categories.map((item) => (
-                  <button
-                    key={item.slug}
-                    type="button"
-                    className={item.slug === categoryParam ? "is-on" : undefined}
-                    aria-pressed={item.slug === categoryParam}
-                    onClick={() => setCategory(item.slug)}
-                  >
-                    {item.name}
-                  </button>
-                ))}
-              </div>
-            </details>
-
-            <details>
-              <summary>Collection</summary>
-              <div className="filter-list">
-                {[
-                  ["", "All"],
-                  ["bestsellers", "Best sellers"],
-                  ["new", "New arrivals"],
-                  ["featured", "Featured"],
-                ].map(([value, label]) => (
-                  <button key={label} type="button" className={view === value ? "is-on" : undefined} onClick={() => setView(value)} aria-pressed={view === value}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </details>
-
-            <details>
-              <summary>Price</summary>
-              <div className="price-filter">
-                <label>
-                  From
-                  <input
-                    type="number"
-                    min="0"
-                    inputMode="numeric"
-                    placeholder={String(bounds.low)}
-                    value={min}
-                    onChange={(event) => setFilter("min", event.target.value)}
-                  />
-                </label>
-                <label>
-                  To
-                  <input
-                    type="number"
-                    min="0"
-                    inputMode="numeric"
-                    placeholder={String(bounds.high)}
-                    value={max}
-                    onChange={(event) => setFilter("max", event.target.value)}
-                  />
-                </label>
-              </div>
-            </details>
-
-            <details>
-              <summary>Availability</summary>
-              <div className="filter-list">
-                {[
-                  ["", "Any"],
-                  ["in", "In stock"],
-                  ["out", "Out of stock"],
-                ].map(([value, label]) => (
-                  <button key={label} type="button" className={stock === value ? "is-on" : undefined} onClick={() => setFilter("stock", value)} aria-pressed={stock === value}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </details>
-
-            <details>
-              <summary>Product type</summary>
-              <div className="filter-list">
-                {[
-                  ["", "Any"],
-                  ["featured", "Featured"],
-                  ["bestseller", "Bestseller"],
-                  ["everyday", "Everyday"],
-                ].map(([value, label]) => (
-                  <button key={label} type="button" className={kind === value ? "is-on" : undefined} onClick={() => setFilter("kind", value)} aria-pressed={kind === value}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </details>
-          </aside>
-
-          <div className="shop-results">
-            <div className="shop-toolbar">
-              <form
-                className="shop-search"
-                role="search"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                }}
-              >
-                <label>
-                  Search the pantry
-                  <input type="search" value={q} placeholder="Name or pack" onChange={(event) => setFilter("q", event.target.value)} />
-                </label>
-              </form>
-              <label className="shop-sort">
-                Sort
-                <select value={sort} onChange={(event) => setFilter("sort", event.target.value)}>
-                  <option value="">Catalogue order</option>
-                  <option value="price-asc">Price, low to high</option>
-                  <option value="price-desc">Price, high to low</option>
-                  <option value="newest">Newest</option>
-                  <option value="popular">Popularity</option>
-                </select>
-              </label>
-            </div>
-            <p className="quiet shop-count">
-              {unknown
-                ? "That category is not in the catalogue."
-                : `${filtered.length} ${filtered.length === 1 ? "product" : "products"}`}
-            </p>
-            {error ? <p className="form-error">{error}</p> : null}
-            {unknown || filtered.length === 0 ? (
-              <p className="quiet">Nothing matches these filters.</p>
-            ) : (
-              <div className="catalogue-grid">
-                {visible.map((product) => (
-                  <ProductCard key={product.slug} product={product} catalogue />
-                ))}
-              </div>
-            )}
-            {pages > 1 ? (
-              <nav className="shop-pages" aria-label="Catalogue pages">
-                <button type="button" onClick={() => goPage(safePage - 1)} disabled={safePage <= 1}>
-                  Previous
-                </button>
-                {Array.from({ length: pages }, (_, index) => (
-                  <button key={index + 1} type="button" className={safePage === index + 1 ? "is-on" : undefined} onClick={() => goPage(index + 1)} aria-current={safePage === index + 1 ? "page" : undefined}>
-                    {index + 1}
-                  </button>
-                ))}
-                <button type="button" onClick={() => goPage(safePage + 1)} disabled={safePage >= pages}>
-                  Next
-                </button>
-              </nav>
-            ) : null}
-          </div>
+              ))}
+              <button type="button" onClick={() => goPage(safePage + 1)} disabled={safePage >= pages}>
+                Next
+              </button>
+            </nav>
+          ) : null}
         </div>
       </section>
     </>

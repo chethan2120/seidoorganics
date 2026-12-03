@@ -1,9 +1,43 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { categories } from "../data/catalogue";
 import { footerVisit } from "../data/site";
 import { useBusiness } from "../context/SettingsContext";
 import { isEmail, saveNewsletter } from "../lib/integrations";
+
+const MARK = ["S", "E", "I", "D", "O"];
+
+function FooterMark() {
+  const ref = useRef(null);
+  const [live, setLive] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLive(true);
+      return;
+    }
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        setLive(true);
+        watcher.disconnect();
+      },
+      { threshold: 0.55 }
+    );
+    watcher.observe(node);
+    return () => watcher.disconnect();
+  }, []);
+
+  return (
+    <p className={live ? "footer-mark is-live" : "footer-mark"} ref={ref} aria-hidden="true">
+      {MARK.map((letter, index) => (
+        <span key={letter} style={{ "--i": index }}>{letter}</span>
+      ))}
+    </p>
+  );
+}
 
 export function Footer() {
   const brand = useBusiness();
@@ -37,12 +71,12 @@ export function Footer() {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div>
-          <img className="footer-logo" src="/brand/logo-light.png" alt="Seido Organics" />
+          <img className="footer-logo" src="/brand/logo-cream.png" alt="Seido Organics" />
           <p>Organic food for everyday kitchens. The company begins in Punjab.</p>
           <address>{brand.addressLines.join(", ")}</address>
         </div>
         <div>
-          <p className="footer-label">Visit</p>
+          <p className="footer-label">VISIT</p>
           <ul>
             {footerVisit.map((item) => (
               <li key={item.to}><Link to={item.to}>{item.label}</Link></li>
@@ -50,7 +84,7 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <p className="footer-label">The pantry</p>
+          <p className="footer-label">THE PANTRY</p>
           <ul>
             {categories.map((category) => (
               <li key={category.slug}><Link to={`/shop?category=${category.slug}`}>{category.name}</Link></li>
@@ -58,7 +92,7 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <p className="footer-label">The letter</p>
+          <p className="footer-label">THE LETTER</p>
           <form className="footer-mail" onSubmit={onSubmit} noValidate>
             <label className="visually-hidden" htmlFor="footer-email">Email</label>
             <input
@@ -87,6 +121,9 @@ export function Footer() {
             ))}
           </ul>
         </div>
+      </div>
+      <div className="wrap">
+        <FooterMark />
       </div>
       <div className="wrap footer-base">
         <ul>

@@ -1,9 +1,118 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { useCatalogue } from "../context/CatalogueContext";
 import { useWishlist } from "../context/WishlistContext";
 import { IconBag, IconHeart, IconUser } from "./icons";
 import { ShopMenu } from "./ShopMenu";
+
+function SearchMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M16 16l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+export function HeaderSearch({ variant = "bar" }) {
+  const { products } = useCatalogue();
+  const navigate = useNavigate();
+  const root = useRef(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const listId = variant === "hero" ? "hero-suggest" : "header-suggest";
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return products
+      .filter((product) => product.name.toLowerCase().includes(q))
+      .sort((a, b) => Number(b.name.toLowerCase().startsWith(q)) - Number(a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name))
+      .slice(0, 6);
+  }, [products, query]);
+
+  useEffect(() => {
+    function onPointer(event) {
+      if (!root.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+  }, []);
+
+  function goSearch(event) {
+    event?.preventDefault();
+    const q = query.trim();
+    setOpen(false);
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+  }
+
+  function openProduct(slug) {
+    setOpen(false);
+    navigate(`/product/${slug}`);
+  }
+
+  function onKey(event) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      setActive((index) => Math.min(matches.length - 1, index + 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive((index) => Math.max(-1, index - 1));
+    } else if (event.key === "Escape") {
+      setOpen(false);
+    } else if (event.key === "Enter" && open && active >= 0 && matches[active]) {
+      event.preventDefault();
+      openProduct(matches[active].slug);
+    }
+  }
+
+  return (
+    <div className={`header-search${variant === "hero" ? " is-hero" : ""}`} ref={root}>
+      <form className={variant === "hero" ? "gf-search" : "header-search-form"} role="search" onSubmit={goSearch}>
+        <input
+          aria-label="Search the shop"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-activedescendant={active >= 0 && matches[active] ? `${variant}-suggest-${matches[active].slug}` : undefined}
+          placeholder="Search"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setOpen(true);
+            setActive(-1);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={onKey}
+        />
+        <button type="submit" aria-label="Search"><SearchMark /></button>
+      </form>
+      {open ? (
+        <div className="header-suggest" id={listId} role="listbox">
+          {!query.trim() ? <p>Type a product name.</p> : null}
+          {query.trim() && matches.length === 0 ? <p>No products match.</p> : null}
+          {matches.map((product, index) => (
+            <button
+              key={product.slug}
+              id={`${variant}-suggest-${product.slug}`}
+              type="button"
+              role="option"
+              aria-selected={index === active}
+              className={index === active ? "is-on" : undefined}
+              onMouseEnter={() => setActive(index)}
+              onClick={() => openProduct(product.slug)}
+            >
+              {product.image ? <img src={product.image} alt="" /> : <span className="header-suggest-gap" />}
+              <span>{product.name}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 const links = [
   { to: "/", label: "Home", end: true },
@@ -22,9 +131,7 @@ export function Header() {
   const [bump, setBump] = useState(false);
   const previousCount = useRef(count);
 
-  const overlayCapable = false;
-
-  const solid = scrolled || menu || drawerOpen || !overlayCapable;
+  const home = pathname === "/";
 
   useEffect(() => {
     setMenu(false);
@@ -42,11 +149,23 @@ export function Header() {
   }, [count]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => {
+      if (pathname !== "/") {
+        setScrolled(window.scrollY > 12);
+        return;
+      }
+      const hero = document.querySelector(".gf-hero");
+      const past = hero ? hero.offsetTop + hero.offsetHeight - 24 : 420;
+      setScrolled(window.scrollY > past);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1080px)");
@@ -94,10 +213,10 @@ export function Header() {
   const wishLabel = saved ? `Wishlist, ${saved} ${saved === 1 ? "product" : "products"}` : "Wishlist";
 
   return (
-    <header className={`site-header is-solid${scrolled ? " is-scrolled" : ""}`} onMouseLeave={() => setShopMenu(false)}>
+    <header className={`site-header${home && !scrolled && !menu && !drawerOpen ? " is-home" : " is-solid"}${scrolled ? " is-scrolled" : ""}`} onMouseLeave={() => setShopMenu(false)}>
       <div className="header-bar">
         <Link to="/" className="logo" aria-label="Seido Organics, home" onClick={onLogoClick}>
-          <img src={solid ? "/brand/logo-dark.png" : "/brand/logo-light.png"} alt="" />
+          <img src="/brand/logo-dark.png" alt="" />
         </Link>
 
         <nav className="desk-nav" aria-label="Primary">
@@ -129,6 +248,7 @@ export function Header() {
         </nav>
 
         <div className="header-end">
+          <HeaderSearch />
           <Link to="/account" className="icon-tool" aria-label="Account">
             <IconUser />
           </Link>
@@ -142,16 +262,19 @@ export function Header() {
           </button>
           <button
             type="button"
-            className="menu-toggle"
+            className={menu ? "menu-toggle is-open" : "menu-toggle"}
             aria-expanded={menu}
             aria-controls="mobile-nav"
+            aria-label={menu ? "Close menu" : "Open menu"}
             onClick={() => {
               closeDrawer();
               setShopMenu(false);
               setMenu((open) => !open);
             }}
           >
-            {menu ? "Close" : "Menu"}
+            <span />
+            <span />
+            <span />
           </button>
         </div>
       </div>
@@ -164,24 +287,45 @@ export function Header() {
         </div>
       ) : null}
 
-      {menu ? (
-        <nav className="mobile-nav" id="mobile-nav" aria-label="Mobile">
-          {links.map((item) =>
-            item.to === "/shop" ? (
-              <div className="mobile-shop" key={item.to}>
-                <button type="button" aria-expanded={shopMenu} onClick={() => setShopMenu((open) => !open)}>
-                  Shop
-                </button>
-                {shopMenu ? <ShopMenu onNavigate={() => setMenu(false)} /> : null}
-              </div>
-            ) : (
-              <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)}>
-                {item.label}
-              </NavLink>
-            ),
-          )}
-        </nav>
-      ) : null}
+      {menu
+        ? createPortal(
+            <>
+              <button type="button" className="nav-backdrop" aria-label="Close menu" onClick={() => setMenu(false)} />
+              <nav className="mobile-nav" id="mobile-nav" aria-label="Mobile">
+                <div className="drawer-head">
+                  <img src="/brand/logo-dark.png" alt="Seido Organics" />
+                  <button type="button" className="drawer-x" aria-label="Close menu" onClick={() => setMenu(false)}>
+                    <span /><span />
+                  </button>
+                </div>
+                <div className="drawer-links">
+                  {links.map((item) =>
+                    item.to === "/shop" ? (
+                      <div className="mobile-shop" key={item.to}>
+                        <button type="button" aria-expanded={shopMenu} onClick={() => setShopMenu((open) => !open)}>
+                          Shop
+                        </button>
+                        {shopMenu ? <ShopMenu onNavigate={() => setMenu(false)} /> : null}
+                      </div>
+                    ) : (
+                      <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)}>
+                        {item.label}
+                      </NavLink>
+                    ),
+                  )}
+                </div>
+                <p className="drawer-label">Your pantry</p>
+                <div className="drawer-links">
+                  <Link to="/account" onClick={() => setMenu(false)}>Account</Link>
+                  <Link to="/wishlist" onClick={() => setMenu(false)}>Wishlist{saved ? <span className="count">{saved}</span> : null}</Link>
+                  <button type="button" onClick={openCart}>Cart{count ? <span className="count">{count}</span> : null}</button>
+                </div>
+                <HeaderSearch />
+              </nav>
+            </>,
+            document.body,
+          )
+        : null}
     </header>
   );
 }

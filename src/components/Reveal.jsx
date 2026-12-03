@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export function Reveal({ children, className = "", as: Tag = "div", delay = 0, variant = "up" }) {
+export function Reveal({ children, className = "", as: Tag = "div", delay = 0, variant = "up", slow = false }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
   const [light, setLight] = useState(false);
@@ -17,21 +17,29 @@ export function Reveal({ children, className = "", as: Tag = "div", delay = 0, v
       setShown(true);
       return () => phone.removeEventListener("change", sync);
     }
+    const visible = () => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.bottom > 8 && rect.top < window.innerHeight * 0.96;
+    };
+    const reveal = () => {
+      if (visible()) setShown(true);
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (phone.matches) {
-          if (entry.isIntersecting) setShown(true);
-          return;
-        }
-        setShown(entry.isIntersecting);
+        if (entry.isIntersecting) setShown(true);
       },
-      phone.matches
-        ? { threshold: 0, rootMargin: "0px 0px 12% 0px" }
-        : { threshold: 0.08, rootMargin: "0px 0px -4% 0px" }
+      { threshold: 0, rootMargin: "0px" }
     );
     observer.observe(el);
+    reveal();
+    window.addEventListener("scroll", reveal, { passive: true });
+    window.addEventListener("resize", reveal);
+    const fallback = window.setTimeout(reveal, 600);
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", reveal);
+      window.removeEventListener("resize", reveal);
+      window.clearTimeout(fallback);
       phone.removeEventListener("change", sync);
     };
   }, []);
@@ -39,7 +47,7 @@ export function Reveal({ children, className = "", as: Tag = "div", delay = 0, v
   return (
     <Tag
       ref={ref}
-      className={`reveal reveal-${light ? "up" : variant}${shown ? " is-in" : ""} ${className}`.trim()}
+      className={`reveal reveal-${light ? "up" : variant}${slow ? " reveal-photo" : ""}${shown ? " is-in" : ""} ${className}`.trim()}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

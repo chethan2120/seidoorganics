@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { articles } from "../data/journal";
 import { storySteps } from "../data/site";
 import { useBusiness } from "../context/SettingsContext";
+import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
 import { Story } from "../components/Story";
+import { SoftImage } from "../components/useSoftParallax";
 
 function PackCollage({ children }) {
   const ref = useRef(null);
@@ -46,7 +48,7 @@ export function About() {
         description="Seido Organics is an organic food company based in Ferozepur, Punjab, with a mission to take organic food further than one market."
       />
       <header className="curve-hero">
-        <img src="/images/look/about-field.jpg" alt="Green crop rows in warm morning light" />
+        <SoftImage amount={10} src="/images/look/about-field.jpg" alt="Green crop rows in warm morning light" />
         <div className="curve-copy">
           <p className="eyebrow on-dark hero-rise">About us</p>
           <h1 className="hero-rise delay-1">Our story.</h1>
@@ -60,7 +62,7 @@ export function About() {
           <figure>
             <img src="/images/spices.jpg" alt="Whole and ground spices arranged on a pale wooden table" />
           </figure>
-          <div>
+          <Reveal>
             <p className="eyebrow">Our story</p>
             <h2>Built so organic food can travel further than one kitchen.</h2>
             <div className="about-prose">
@@ -74,22 +76,22 @@ export function About() {
                 Specific farms, certificates and shipping rules are published only when they can be confirmed. Until then, the shop says so.
               </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="about-philo" id="philosophy">
         <div className="about-philo-grid">
-          <div>
+          <Reveal>
             <p className="eyebrow">Our philosophy</p>
             <h2>Natural food, said plainly.</h2>
             <p>
               A named food, a clear pack, and an honest price. Organic food should be something a household can keep, not a claim that has not been checked.
             </p>
             <Link className="btn" to="/philosophy">Discover more</Link>
-          </div>
+          </Reveal>
           <figure>
-            <img src="/images/studio/pack-table.jpg" alt="Paper bags, a jar of honey and almonds arranged on a wooden table" />
+            <SoftImage amount={12} src="/images/studio/pack-table.jpg" alt="Paper bags, a jar of honey and almonds arranged on a wooden table" />
           </figure>
         </div>
       </section>
@@ -130,11 +132,13 @@ export function About() {
 
       <section className="field-circles" aria-labelledby="field-title-about">
         <div className="wrap">
-          <p className="eyebrow">From the field</p>
-          <h2 id="field-title-about">A journey from nature to your kitchen.</h2>
+          <Reveal>
+            <p className="eyebrow">From the field</p>
+            <h2 id="field-title-about">A journey from nature to your kitchen.</h2>
+          </Reveal>
           <div className="field-track">
             {storySteps.map((step, index) => (
-              <div className="field-step" key={step.id}>
+              <Reveal className="field-step" key={step.id} delay={Math.min(index, 3) * 100}>
                 <figure>
                   <img src={step.image} alt={step.alt} />
                   <strong>{step.kicker.replace(/^\d+\s—\s/, "")}</strong>
@@ -144,7 +148,7 @@ export function About() {
                     <svg viewBox="0 0 32 32" width="28" height="28"><path d="M8 6l12 10L8 26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   </span>
                 ) : null}
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -154,12 +158,12 @@ export function About() {
 
       <section className="journal-home" id="journal">
         <div className="wrap">
-          <div className="section-head">
+          <Reveal className="section-head">
             <div>
               <p className="eyebrow">Journal</p>
               <h2>Notes on grains, the field and the kitchen.</h2>
             </div>
-          </div>
+          </Reveal>
           <p className="quiet">Sample notes for the journal. They are kitchen writing, not scientific reports, and they are not claims about Seido’s packs.</p>
           <div className="journal-editorial">
             {posts[0] ? (
@@ -207,27 +211,38 @@ export function About() {
         </div>
       </section>
 
-      <section className="contact-people" aria-labelledby="about-people">
+      <section className="speak" aria-labelledby="about-people">
         <div className="wrap">
           <p className="eyebrow">Speak with us</p>
           <h2 id="about-people">The people on the phone.</h2>
-          <p className="quiet">{brand.addressLines.join(", ")}</p>
-          <div className="people-grid">
-            {brand.phones.map((phone) => (
-              <a className="person-card" key={phone.tel} href={`tel:${phone.tel}`}>
-                <span>Telephone</span>
-                <strong>{phone.name}</strong>
-                <em>{phone.display}</em>
-              </a>
-            ))}
+          <div className="speak-grid">
+            <article className="speak-card">
+              <span>Visit</span>
+              <strong>The desk</strong>
+              <p>{brand.addressLines.join(", ")}</p>
+            </article>
+            {brand.phones.map((phone) => {
+              const parts = phone.name.toLowerCase().split(/\s+/);
+              const mail = brand.emails.find((email) => parts.some((part) => part.length > 3 && email.toLowerCase().includes(part)));
+              return (
+                <article className="speak-card" key={phone.tel}>
+                  <span>Telephone</span>
+                  <strong>{phone.name}</strong>
+                  <a href={`tel:${phone.tel}`}>{phone.display}</a>
+                  {mail ? <a href={`mailto:${mail}`}>{mail}</a> : null}
+                </article>
+              );
+            })}
+            {brand.emails
+              .filter((email) => !brand.phones.some((phone) => phone.name.toLowerCase().split(/\s+/).some((part) => part.length > 3 && email.toLowerCase().includes(part))))
+              .map((email) => (
+                <article className="speak-card" key={email}>
+                  <span>Email</span>
+                  <strong>Write to the desk</strong>
+                  <a href={`mailto:${email}`}>{email}</a>
+                </article>
+              ))}
           </div>
-          <ul className="people-mail">
-            {brand.emails.map((email) => (
-              <li key={email}>
-                <a href={`mailto:${email}`}>{email}</a>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     </>

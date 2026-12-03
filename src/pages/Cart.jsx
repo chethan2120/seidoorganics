@@ -37,16 +37,16 @@ export function Cart() {
                       <h2>
                         <Link to={`/product/${item.product.slug}`}>{item.product.name}</Link>
                       </h2>
-                      <p>Sample pack · {item.product.samplePack}</p>
+                      <p>{item.pack}</p>
                       <p className="price">
-                        <span>Sample price</span> {formatINR(item.product.samplePrice)}
+                        <span>Price</span> {formatINR(item.unitPrice)}
                       </p>
                       <Qty value={item.qty} onChange={(qty) => setQty(item.id, qty)} label={item.product.name} />
                       <button type="button" className="text-button" onClick={() => remove(item.id)}>
                         Remove
                       </button>
                     </div>
-                    <p className="line-total">{formatINR(item.product.samplePrice * item.qty)}</p>
+                    <p className="line-total">{formatINR(item.unitPrice * item.qty)}</p>
                   </li>
                 ))}
               </ul>

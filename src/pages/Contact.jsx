@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useBusiness } from "../context/SettingsContext";
 import { api } from "../lib/api";
 import { isEmail } from "../lib/integrations";
+import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
 
 const empty = { name: "", phone: "", email: "", subject: "General", message: "" };
@@ -65,7 +66,7 @@ export function Contact() {
 
       <section className="contact-page" id="write">
         <div className="wrap contact-desk">
-          <aside className="desk-card">
+          <Reveal as="aside" className="desk-card">
             <p className="eyebrow">Our contact details</p>
             <h2>How to reach Seido.</h2>
             <ul className="contact-list large">
@@ -99,7 +100,7 @@ export function Contact() {
                 </a>
               </li>
             </ul>
-          </aside>
+          </Reveal>
           <form className="stack-form contact-form desk-card" onSubmit={onSubmit} noValidate>
             <h2>Leave a note.</h2>
             <Field label="Name" name="name" value={form.name} error={errors.name} onChange={update} autoComplete="name" />

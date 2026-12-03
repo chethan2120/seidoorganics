@@ -68,7 +68,7 @@ export function CartDrawer() {
                       {item.product.name}
                     </Link>
                   </h3>
-                  <p>{formatINR(item.product.samplePrice)}</p>
+                  <p>{item.pack} · {formatINR(item.unitPrice)}</p>
                   <div className="drawer-line-tools">
                     <Qty value={item.qty} onChange={(value) => setQty(item.id, value)} label={item.product.name} />
                     <button type="button" className="text-button" onClick={() => remove(item.id)}>

@@ -1,6 +1,5 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync, unlinkSync } from "node:fs";
-import path from "node:path";
 import express from "express";
 import multer from "multer";
 import { loadEnv } from "./env.js";
@@ -10,9 +9,11 @@ import {
   createEnquiry,
   createOrder,
   createProduct,
+  adminSearch,
   dashboard,
   db,
   deleteProduct,
+  duplicateProduct,
   getOrder,
   getProductBySlug,
   getSettings,
@@ -24,12 +25,15 @@ import {
   listProducts,
   listStockHistory,
   publicSettings,
+  releaseUpload,
   removeImage,
+  reorderImages,
   replaceImage,
   saveCollections,
   saveSettings,
   setMainImage,
   updateEnquiry,
+  updateImageAlt,
   updateOrder,
   updateProduct,
   updateStock,
@@ -321,11 +325,15 @@ app.post("/api/admin/reset", (req, res) => {
 });
 
 app.get("/api/admin/dashboard", requireAdmin, (req, res) => {
-  res.json(dashboard());
+  res.json(dashboard({ from: req.query.from, to: req.query.to }));
+});
+
+app.get("/api/admin/search", requireAdmin, (req, res) => {
+  res.json(adminSearch(req.query.q));
 });
 
 app.get("/api/admin/products", requireAdmin, (req, res) => {
-  res.json({ products: listProducts({ admin: true }) });
+  res.json({ products: listProducts({ admin: true }), lowStockThreshold: getSettings().lowStockThreshold });
 });
 
 app.post("/api/admin/products", requireAdmin, (req, res) => {
@@ -388,6 +396,32 @@ app.patch("/api/admin/products/:id/stock", requireAdmin, (req, res) => {
   }
 });
 
+app.post("/api/admin/products/:id/duplicate", requireAdmin, (req, res) => {
+  try {
+    const product = duplicateProduct(Number(req.params.id));
+    if (!product) {
+      res.status(404).json({ error: "That product was not found." });
+      return;
+    }
+    res.status(201).json({ product });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+app.post("/api/admin/products/:id/images/order", requireAdmin, (req, res) => {
+  try {
+    const product = reorderImages(Number(req.params.id), req.body.ids);
+    if (!product) {
+      res.status(404).json({ error: "That product was not found." });
+      return;
+    }
+    res.json({ product });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
 app.delete("/api/admin/products/:id", requireAdmin, (req, res) => {
   const ok = deleteProduct(Number(req.params.id));
   if (!ok) {
@@ -433,15 +467,17 @@ app.delete("/api/admin/images/:id", requireAdmin, (req, res) => {
     res.status(404).json({ error: "That image was not found." });
     return;
   }
-  if (String(result.path).startsWith("/uploads/")) {
-    const file = path.join(uploadDir, path.basename(result.path));
-    try {
-      unlinkSync(file);
-    } catch {
-      /* the file was already gone */
-    }
-  }
+  releaseUpload(result.path);
   res.json({ product: result.product });
+});
+
+app.patch("/api/admin/images/:id", requireAdmin, (req, res) => {
+  const product = updateImageAlt(Number(req.params.id), req.body.alt);
+  if (!product) {
+    res.status(404).json({ error: "That image was not found." });
+    return;
+  }
+  res.json({ product });
 });
 
 app.post("/api/admin/images/:id/replace", requireAdmin, (req, res) => {
@@ -466,13 +502,7 @@ app.post("/api/admin/images/:id/replace", requireAdmin, (req, res) => {
         res.status(404).json({ error: "That image was not found." });
         return;
       }
-      if (String(result.path).startsWith("/uploads/")) {
-        try {
-          unlinkSync(path.join(uploadDir, path.basename(result.path)));
-        } catch {
-          /* the previous file was already gone */
-        }
-      }
+      releaseUpload(result.path);
       res.json({ product: result.product });
     } catch (failure) {
       unlinkSync(req.file.path);

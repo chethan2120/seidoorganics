@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { ProductCard } from "./ProductCard";
+import { Reveal } from "./Reveal";
 
-export function HomeShelf({ id, tone, eyebrow, title, note, to, linkLabel, products, empty }) {
+export function HomeShelf({ id, tone, eyebrow, title, note, to, linkLabel, products, empty, bulk = false }) {
   return (
     <section className={`home-shelf ${tone}`} id={id} aria-labelledby={`${id}-title`}>
       <div className="wrap">
-        <div className="section-head">
+        <Reveal className="section-head">
           <div>
             <p className="eyebrow">{eyebrow}</p>
             <h2 id={`${id}-title`}>{title}</h2>
@@ -16,13 +17,15 @@ export function HomeShelf({ id, tone, eyebrow, title, note, to, linkLabel, produ
               {linkLabel}
             </Link>
           ) : null}
-        </div>
+        </Reveal>
         {products.length === 0 ? (
           <p className="quiet">{empty}</p>
         ) : (
           <div className="home-row">
-            {products.map((product) => (
-              <ProductCard key={product.slug} product={product} home />
+            {products.map((product, index) => (
+              <Reveal key={product.slug} delay={Math.min(index, 3) * 100}>
+                <ProductCard product={product} home bulk={bulk} />
+              </Reveal>
             ))}
           </div>
         )}

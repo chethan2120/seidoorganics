@@ -16,8 +16,10 @@ export function Collections() {
             ...product,
             featured: Boolean(product.featured),
             bestseller: Boolean(product.bestseller),
+            newArrival: Boolean(product.newArrival),
             featuredSort: Number(product.featuredSort) || 0,
             bestsellerSort: Number(product.bestsellerSort) || 0,
+            newArrivalSort: Number(product.newArrivalSort) || 0,
           }))
         );
         setFlags({
@@ -47,8 +49,10 @@ export function Collections() {
             id: product.id,
             featured: product.featured,
             bestseller: product.bestseller,
+            newArrival: product.newArrival,
             featuredSort: Number(product.featuredSort) || 0,
             bestsellerSort: Number(product.bestsellerSort) || 0,
+            newArrivalSort: Number(product.newArrivalSort) || 0,
           })),
         }),
       });
@@ -63,17 +67,12 @@ export function Collections() {
 
   const best = (rows || []).filter((product) => product.bestseller).sort((a, b) => a.bestsellerSort - b.bestsellerSort || a.name.localeCompare(b.name));
   const featured = (rows || []).filter((product) => product.featured).sort((a, b) => a.featuredSort - b.featuredSort || a.name.localeCompare(b.name));
-  const dated = (rows || []).filter((product) => product.createdAt);
-  const oldest = dated.reduce((min, product) => Math.min(min, Date.parse(product.createdAt)), Number.POSITIVE_INFINITY);
-  const arrivals = dated
-    .filter((product) => Number.isFinite(oldest) && Date.parse(product.createdAt) > oldest + 60 * 1000)
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
-    .slice(0, 4);
+  const arrivals = (rows || []).filter((product) => product.newArrival).sort((a, b) => a.newArrivalSort - b.newArrivalSort || a.name.localeCompare(b.name));
 
   return (
     <>
       <h1>Homepage collections</h1>
-      <p>Best sellers and featured products are chosen here. New arrivals follow the date a product was created. Products from the first catalogue load are not treated as new.</p>
+      <p>Choose which products appear as a best seller, a new arrival, or a featured product. A product can be in more than one of these. Order 1 shows first. The homepage shows the first four of each.</p>
       {error ? <p className="form-error">{error}</p> : null}
       {notice ? <p className="form-ok">{notice}</p> : null}
       {!rows ? <p>Loading collections…</p> : (
@@ -90,9 +89,10 @@ export function Collections() {
                   <th>Product</th>
                   <th>Best seller</th>
                   <th>Order</th>
+                  <th>New arrival</th>
+                  <th>Order</th>
                   <th>Featured</th>
                   <th>Order</th>
-                  <th>Created</th>
                 </tr>
               </thead>
               <tbody>
@@ -106,12 +106,17 @@ export function Collections() {
                       <input inputMode="numeric" value={product.bestsellerSort} aria-label={`Best seller order for ${product.name}`} onChange={(event) => patch(product.id, { bestsellerSort: event.target.value })} />
                     </td>
                     <td>
+                      <input type="checkbox" checked={product.newArrival} aria-label={`New arrival ${product.name}`} onChange={(event) => patch(product.id, { newArrival: event.target.checked })} />
+                    </td>
+                    <td>
+                      <input inputMode="numeric" value={product.newArrivalSort} aria-label={`New arrival order for ${product.name}`} onChange={(event) => patch(product.id, { newArrivalSort: event.target.value })} />
+                    </td>
+                    <td>
                       <input type="checkbox" checked={product.featured} aria-label={`Featured ${product.name}`} onChange={(event) => patch(product.id, { featured: event.target.checked })} />
                     </td>
                     <td>
                       <input inputMode="numeric" value={product.featuredSort} aria-label={`Featured order for ${product.name}`} onChange={(event) => patch(product.id, { featuredSort: event.target.value })} />
                     </td>
-                    <td>{product.createdAt ? new Date(product.createdAt).toLocaleDateString("en-IN") : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -122,7 +127,7 @@ export function Collections() {
       )}
       <h2>Preview</h2>
       <p><strong>Best sellers.</strong> {best.length ? best.map((product) => product.name).join(", ") : "None selected."}</p>
-      <p><strong>New arrivals.</strong> {arrivals.length ? arrivals.map((product) => product.name).join(", ") : "None yet. The first catalogue date is not counted as new."}</p>
+      <p><strong>New arrivals.</strong> {arrivals.length ? arrivals.map((product) => product.name).join(", ") : "None selected."}</p>
       <p><strong>Featured.</strong> {featured.length ? featured.map((product) => product.name).join(", ") : "None selected."}</p>
     </>
   );

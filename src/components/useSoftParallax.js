@@ -1,6 +1,10 @@
-import { useEffect, useRef } from "react";
+import { createElement, useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-export function useSoftParallax() {
+gsap.registerPlugin(ScrollTrigger);
+
+export function useSoftParallax(amount = 10) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -8,28 +12,48 @@ export function useSoftParallax() {
     if (!node) return undefined;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const phone = window.matchMedia("(max-width: 700px)");
-    if (reduce.matches || phone.matches) return undefined;
+    let ctx;
 
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const rect = node.getBoundingClientRect();
-        const rate = phone.matches ? 0.04 : 0.12;
-        const shift = Math.max(-48, Math.min(48, -rect.top * rate));
-        node.style.transform = `translate3d(0, ${shift}px, 0) scale(1.06)`;
+    const mount = () => {
+      ctx?.revert();
+      ctx = undefined;
+      if (reduce.matches || phone.matches) {
+        gsap.set(node, { clearProps: "transform" });
+        return;
+      }
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          node,
+          { y: -amount, scale: 1.045 },
+          {
+            y: amount,
+            scale: 1.045,
+            ease: "none",
+            scrollTrigger: {
+              trigger: node.parentElement || node,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.7,
+            },
+          },
+        );
       });
     };
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    phone.addEventListener("change", onScroll);
+    mount();
+    reduce.addEventListener("change", mount);
+    phone.addEventListener("change", mount);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      phone.removeEventListener("change", onScroll);
+      ctx?.revert();
+      reduce.removeEventListener("change", mount);
+      phone.removeEventListener("change", mount);
     };
-  }, []);
+  }, [amount]);
 
   return ref;
+}
+
+export function SoftImage({ amount = 10, ...props }) {
+  const ref = useSoftParallax(amount);
+  return createElement("img", { ...props, ref });
 }

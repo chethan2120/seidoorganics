@@ -1,80 +1,73 @@
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
-const notes = [
+const points = [
   {
-    area: "grains",
     title: "Carefully selected ingredients",
     text: "Wheat, rice, spices, honey, jaggery and dry fruits. Each one is listed with its pack and its price.",
     image: "/images/look/why-grains.jpg",
     alt: "Bowls of wheat berries and white rice on a wooden table",
   },
   {
-    area: "spices",
     title: "Quality you can trust",
     text: "The food is named, the pack is clear, and a claim stays off the page until it is confirmed.",
     image: "/images/look/why-spices.jpg",
     alt: "Turmeric, cumin and black pepper in small bowls",
   },
   {
-    area: "honey",
     title: "Natural goodness",
     text: "The grain, the seed, the comb and the nut stay close to what they are, for the ordinary pot.",
     image: "/images/look/why-honey.jpg",
     alt: "A bowl of honey with almonds and cashews",
   },
   {
-    area: "care",
     title: "Freshness and care",
     text: "Each product is shown as it is packed, so the listing stays plain enough to read at a glance.",
     image: "/images/look/why-care.jpg",
-    alt: "Plain paper sacks of grain beside a bowl of flour",
+    alt: "Paper sacks of grain beside a bowl of flour",
+  },
+  {
+    title: "Delivered to your home",
+    text: "The pantry is packed for the kitchen at home. A delivery area will be stated when orders can actually be sent.",
+    image: "/images/look/field-kitchen.jpg",
+    alt: "Rice and a copper pot on a home kitchen counter",
   },
 ];
 
 export function WhySeido({ titleId = "why-title" }) {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.classList.add("is-in");
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.classList.add("is-in");
-        observer.disconnect();
-      },
-      { threshold: 0.2 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const [index, setIndex] = useState(0);
+  const point = points[index];
 
   return (
-    <section className="why-board" id="why-seido" aria-labelledby={titleId} ref={ref}>
-      <div className="why-board-head">
-        <div>
-          <p className="eyebrow">Why Seido</p>
-          <h2 id={titleId}>Goodness you can trust.</h2>
+    <section className="why-pick" id="why-seido" aria-labelledby={titleId}>
+      <div>
+        <p className="eyebrow">Why Seido</p>
+        <div className="why-pick-list" role="tablist" aria-label="Why Seido">
+          {points.map((item, i) => (
+            <button
+              key={item.title}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              className={i === index ? "is-on" : ""}
+              onClick={() => setIndex(i)}
+            >
+              <em>{String(i + 1).padStart(2, "0")}</em>
+              <span>{item.title}</span>
+            </button>
+          ))}
         </div>
-        <p>Four notes on the pantry. Named food, a clear pack, and no claim that has not been confirmed.</p>
-        <Link className="btn" to="/about">Discover our story</Link>
+        <div className="why-pick-copy" key={point.title}>
+          <h2 id={titleId}>{point.title}</h2>
+          <p>{point.text}</p>
+          <Link className="btn" to="/about">Discover our story</Link>
+        </div>
       </div>
-      <div className="why-mosaic">
-        {notes.map((note) => (
-          <figure className={`why-tile why-tile-${note.area}`} key={note.area}>
-            <img src={note.image} alt={note.alt} />
-            <figcaption>
-              <strong>{note.title}</strong>
-              <span>{note.text}</span>
-            </figcaption>
-          </figure>
+      <figure className="why-pick-figure">
+        {points.map((item, i) => (
+          <img key={item.image} className={i === index ? "is-on" : ""} src={item.image} alt={i === index ? item.alt : ""} />
         ))}
-      </div>
+      </figure>
     </section>
   );
 }

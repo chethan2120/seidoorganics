@@ -4,6 +4,7 @@ import { AdminLogin } from "./admin/AdminLogin";
 import { AdminReset } from "./admin/AdminReset";
 import { AdminShell } from "./admin/AdminShell";
 import { Collections } from "./admin/Collections";
+import { Analytics, Invoices, Notifications, Payments, Refunds, Returns, Sales } from "./admin/DeskPages";
 import { Dashboard } from "./admin/Dashboard";
 import { Enquiries } from "./admin/Enquiries";
 import { Inventory } from "./admin/Inventory";
@@ -53,9 +54,9 @@ function Shell() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header />
-      <CartDrawer />
-      <WhatsAppButton />
+      {desk ? null : <Header />}
+      {desk ? null : <CartDrawer />}
+      {desk ? null : <WhatsAppButton />}
       <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -75,6 +76,13 @@ function Shell() {
           <Route path="/admin/reset" element={<AdminReset />} />
           <Route path="/admin" element={<AdminShell />}>
             <Route index element={<Dashboard />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="sales" element={<Sales />} />
+            <Route path="payments" element={<Payments />} />
+            <Route path="refunds" element={<Refunds />} />
+            <Route path="invoices" element={<Invoices />} />
+            <Route path="returns" element={<Returns />} />
+            <Route path="notifications" element={<Notifications />} />
             <Route path="products" element={<Products />} />
             <Route path="collections" element={<Collections />} />
             <Route path="products/new" element={<ProductForm />} />

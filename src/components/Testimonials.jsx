@@ -40,13 +40,16 @@ export function Testimonials() {
         if (event.pointerType === "mouse") setPaused(false);
       }}
     >
-      <img className="say-bg" src="/images/look/say-leaves.jpg" alt="" />
-      <div className="wrap say-inner">
-        <p className="eyebrow">Testimonials</p>
-        <h2 id="words-title">What our customers say</h2>
-        <p className="say-note">
-          These lines are sample content for the layout. They are not customer reviews, and Seido has not received them.
-        </p>
+      <div className="wrap say-split">
+        <div className="say-intro">
+          <p className="eyebrow">Testimonials</p>
+          <h2 id="words-title">What Our Customers Say</h2>
+          <p className="say-lead">Real people. Real experiences.</p>
+          <p className="say-note">
+            These lines are sample content for the layout. They are not customer reviews, and Seido has not received them.
+          </p>
+        </div>
+        <div className="say-stage">
         <div className="say-row">
           <button className="say-arrow" type="button" onClick={() => go(index - 1)} aria-label="Previous testimonial">
             <span aria-hidden="true">‹</span>
@@ -76,6 +79,7 @@ export function Testimonials() {
               onClick={() => setIndex(dot)}
             />
           ))}
+        </div>
         </div>
       </div>
     </section>

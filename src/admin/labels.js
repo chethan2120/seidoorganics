@@ -19,4 +19,5 @@ export const statusLabel = {
   active: "Active",
   draft: "Draft",
   inactive: "Inactive",
+  archived: "Archived",
 };

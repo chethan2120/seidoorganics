@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { values } from "../data/site";
 import { Mast } from "../components/Mast";
 import { PromiseMarks } from "../components/PromiseMarks";
+import { Reveal } from "../components/Reveal";
 import { Seo } from "../components/Seo";
 
 const photos = [
@@ -43,14 +44,14 @@ export function Philosophy() {
           </header>
           <div className="why-page-grid">
             {values.map((value, index) => (
-              <article key={value.n}>
+              <Reveal as="article" key={value.n} delay={Math.min(index, 3) * 100}>
                 <img src={photos[index].image} alt={photos[index].alt} width="800" height="560" loading="lazy" />
                 <div>
                   <p className="eyebrow">{value.n}</p>
                   <h3>{value.title}</h3>
                   <p>{value.text}</p>
                 </div>
-              </article>
+              </Reveal>
             ))}
           </div>
           <div className="why-page-marks">

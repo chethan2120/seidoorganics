@@ -58,9 +58,9 @@ export function Checkout() {
     if (saveDefault) save(person);
     const lines = items.map((item) => ({
       name: item.product.name,
-      pack: item.product.samplePack,
+      pack: item.pack,
       qty: item.qty,
-      price: item.product.samplePrice,
+      price: item.unitPrice,
     }));
     if (!key.current) key.current = crypto.randomUUID();
     setBusy(true);
@@ -70,7 +70,7 @@ export function Checkout() {
         body: JSON.stringify({
           customer: person,
           notes: form.notes,
-          items: items.map((item) => ({ slug: item.product.slug, qty: item.qty })),
+          items: items.map((item) => ({ slug: item.product.slug, qty: item.qty, variantId: item.variant?.id || undefined })),
           idempotencyKey: key.current,
         }),
       });
@@ -186,9 +186,9 @@ export function Checkout() {
                     <li key={item.id}>
                       <span>
                         {item.product.name} × {item.qty}
-                        <em>{item.product.samplePack}</em>
+                        <em>{item.pack}</em>
                       </span>
-                      <span>{formatINR(item.product.samplePrice * item.qty)}</span>
+                      <span>{formatINR(item.unitPrice * item.qty)}</span>
                     </li>
                   ))}
                 </ul>
