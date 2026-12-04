@@ -623,6 +623,10 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
   res.json({ settings });
 });
 
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: "That request is not available." });
+});
+
 app.use((error, req, res, next) => {
   if (res.headersSent) {
     next(error);

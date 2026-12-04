@@ -299,20 +299,11 @@ export function Header() {
                   </button>
                 </div>
                 <div className="drawer-links">
-                  {links.map((item) =>
-                    item.to === "/shop" ? (
-                      <div className="mobile-shop" key={item.to}>
-                        <button type="button" aria-expanded={shopMenu} onClick={() => setShopMenu((open) => !open)}>
-                          Shop
-                        </button>
-                        {shopMenu ? <ShopMenu onNavigate={() => setMenu(false)} /> : null}
-                      </div>
-                    ) : (
-                      <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)}>
-                        {item.label}
-                      </NavLink>
-                    ),
-                  )}
+                  {links.map((item) => (
+                    <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)}>
+                      {item.label}
+                    </NavLink>
+                  ))}
                 </div>
                 <p className="drawer-label">Your pantry</p>
                 <div className="drawer-links">
@@ -320,7 +311,7 @@ export function Header() {
                   <Link to="/wishlist" onClick={() => setMenu(false)}>Wishlist{saved ? <span className="count">{saved}</span> : null}</Link>
                   <button type="button" onClick={openCart}>Cart{count ? <span className="count">{count}</span> : null}</button>
                 </div>
-                <HeaderSearch />
+                <Link className="btn drawer-login" to="/admin/login" onClick={() => setMenu(false)}>Login</Link>
               </nav>
             </>,
             document.body,

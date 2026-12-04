@@ -38,7 +38,7 @@ export function Product() {
   const business = useBusiness();
   const product = getProduct(slug);
   const navigate = useNavigate();
-  const { add, openDrawer } = useCart();
+  const { add, openDrawer, items, setQty: setCartQty } = useCart();
   const { has, toggle } = useWishlist();
   const [qty, setQty] = useState(1);
   const [shot, setShot] = useState(0);
@@ -94,6 +94,8 @@ export function Product() {
   const stock = variant ? Number(variant.stock) : Number(product.stock) || 0;
   const tracked = product.trackStock !== false;
   const max = tracked ? Math.min(20, stock) : 20;
+  const lineId = variant ? `${product.slug}::${variant.id}` : product.slug;
+  const inCart = items.find((item) => item.id === lineId)?.qty || 0;
   const off = discount(price, compare);
   const highlights = product.highlights || [];
 
@@ -203,10 +205,20 @@ export function Product() {
               {sku ? <span>SKU {sku}</span> : null}
             </p>
             <div className="pdp-actions">
-              {max > 0 ? <Qty value={qty} onChange={(value) => setQty(Math.min(max, Math.max(1, value)))} /> : null}
-              <button className={added ? "btn is-added" : "btn"} type="button" onClick={addToCart} disabled={max < 1}>
-                {max < 1 ? "Out of stock" : "Add to cart"}
-              </button>
+              {inCart > 0 ? (
+                <div className="qty card-qty" role="group" aria-label={`${product.name} in the cart`}>
+                  <button type="button" onClick={() => setCartQty(lineId, inCart - 1)} aria-label={`Decrease ${product.name}`}>−</button>
+                  <span aria-live="polite">{inCart}</span>
+                  <button type="button" onClick={() => setCartQty(lineId, inCart + 1)} disabled={inCart >= max} aria-label={`Increase ${product.name}`}>+</button>
+                </div>
+              ) : (
+                <>
+                  {max > 0 ? <Qty value={qty} onChange={(value) => setQty(Math.min(max, Math.max(1, value)))} /> : null}
+                  <button className="btn" type="button" onClick={addToCart} disabled={max < 1}>
+                    {max < 1 ? "Out of stock" : "Add to cart"}
+                  </button>
+                </>
+              )}
               <button className="btn btn-line" type="button" onClick={buyNow} disabled={max < 1}>Buy now</button>
               <button
                 className={has(product.slug) ? "btn btn-line is-saved" : "btn btn-line"}
