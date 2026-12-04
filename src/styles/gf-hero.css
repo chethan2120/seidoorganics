@@ -199,18 +199,23 @@
   }
   .gf-tools .icon-tool { min-width: 52px; min-height: 52px; color: #244d35; }
   .gf-tools .icon-tool svg { width: 30px; height: 30px; }
-  .gf-tools .header-search { flex: 0 1 11rem; }
+  .gf-tools .header-search { flex: 0 0 13.5rem; width: 13.5rem; max-width: 100%; }
   .gf-search {
     display: flex;
     align-items: center;
+    width: 100%;
+    min-width: 0;
     height: 48px;
     margin-right: 0.25rem;
-    padding: 0 0.4rem 0 1rem;
+    padding: 0 0.35rem 0 1rem;
     border-radius: 999px;
     background: #eadcc4;
+    box-sizing: border-box;
   }
   .gf-search input {
-    width: 9rem;
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
     border: 0;
     background: transparent;
     outline: none;
@@ -221,8 +226,11 @@
   .gf-search button {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
     border: 0;
     border-radius: 50%;
     background: transparent;
