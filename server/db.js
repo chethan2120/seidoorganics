@@ -10,7 +10,7 @@ import { loadEnv } from "./env.js";
 loadEnv();
 
 const root = process.cwd();
-export const dataDir = path.join(root, "data");
+export const dataDir = process.env.VERCEL ? path.join("/tmp", "seido-data") : path.join(root, "data");
 export const uploadDir = path.join(dataDir, "uploads");
 mkdirSync(uploadDir, { recursive: true });
 
@@ -155,7 +155,6 @@ addColumn("products", "bundle_slugs", "bundle_slugs TEXT NOT NULL DEFAULT ''");
 addColumn("products", "low_stock", "low_stock INTEGER NOT NULL DEFAULT 0");
 addColumn("products", "track_stock", "track_stock INTEGER NOT NULL DEFAULT 1");
 addColumn("order_items", "variant_id", "variant_id INTEGER");
-addColumn("product_variants", "enabled", "enabled INTEGER NOT NULL DEFAULT 1");
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS product_variants (
@@ -166,9 +165,11 @@ db.exec(`
     price INTEGER NOT NULL,
     compare_price INTEGER,
     stock INTEGER NOT NULL DEFAULT 0,
-    sort INTEGER NOT NULL DEFAULT 0
+    sort INTEGER NOT NULL DEFAULT 0,
+    enabled INTEGER NOT NULL DEFAULT 1
   );
 `);
+addColumn("product_variants", "enabled", "enabled INTEGER NOT NULL DEFAULT 1");
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS stock_adjustments (
@@ -206,8 +207,8 @@ export function hashToken(token) {
 function seedAdmin() {
   const count = db.prepare("SELECT COUNT(*) AS n FROM admins").get().n;
   if (count > 0) return;
-  const email = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const password = String(process.env.ADMIN_PASSWORD || "");
+  const email = String(process.env.ADMIN_EMAIL || "seido@gmail.com").trim().toLowerCase();
+  const password = String(process.env.ADMIN_PASSWORD || "demo123");
   if (!email || password.length < 7) {
     console.warn("No administrator exists. Set ADMIN_EMAIL and ADMIN_PASSWORD, then restart the server.");
     return;

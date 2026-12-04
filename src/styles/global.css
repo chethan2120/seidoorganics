@@ -894,6 +894,22 @@ button { cursor: pointer; }
 
 .stack-form { display: grid; gap: 1rem; }
 .stack-form label { display: grid; gap: 0.25rem; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.password-field { position: relative; display: block; }
+.password-field input { padding-right: 2.8rem; }
+.password-eye {
+  position: absolute;
+  right: 0;
+  bottom: 0.15rem;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  padding: 0;
+}
+.password-eye:hover { color: var(--green-deep); }
 
 .form-error { color: #8c3a2a; text-transform: none; letter-spacing: 0; font-size: 0.95rem; }
 .form-ok { color: var(--green); }

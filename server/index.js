@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync, unlinkSync } from "node:fs";
 import express from "express";
 import multer from "multer";
@@ -45,6 +45,10 @@ loadEnv();
 
 const app = express();
 app.disable("x-powered-by");
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) req._body = true;
+  next();
+});
 app.use(express.json({ limit: "1mb" }));
 
 const attempts = new Map();
@@ -79,20 +83,42 @@ function cookie(req, name) {
   return "";
 }
 
+function sessionSecret() {
+  return process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || "seido-desk";
+}
+
+function signSession(email) {
+  const exp = Date.now() + 12 * 60 * 60 * 1000;
+  const body = `${Buffer.from(email).toString("base64url")}.${exp}`;
+  const sig = createHmac("sha256", sessionSecret()).update(body).digest("hex");
+  return `${body}.${sig}`;
+}
+
+function readSession(token) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) return "";
+  const [encoded, exp, sig] = parts;
+  const expected = createHmac("sha256", sessionSecret()).update(`${encoded}.${exp}`).digest("hex");
+  const left = Buffer.from(sig);
+  const right = Buffer.from(expected);
+  if (left.length !== right.length || !timingSafeEqual(left, right)) return "";
+  if (!/^\d+$/.test(exp) || Number(exp) < Date.now()) return "";
+  try {
+    return Buffer.from(encoded, "base64url").toString("utf8");
+  } catch {
+    return "";
+  }
+}
+
 function setSession(res, id, maxAge) {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
   res.setHeader("Set-Cookie", `seido_session=${id}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`);
 }
 
 function currentAdmin(req) {
-  const id = cookie(req, "seido_session");
-  if (!id) return null;
-  const session = db.prepare("SELECT * FROM sessions WHERE id = ?").get(id);
-  if (!session || new Date(session.expires_at).getTime() < Date.now()) {
-    if (session) db.prepare("DELETE FROM sessions WHERE id = ?").run(id);
-    return null;
-  }
-  return db.prepare("SELECT id, email, role FROM admins WHERE id = ?").get(session.admin_id);
+  const email = readSession(cookie(req, "seido_session"));
+  if (!email) return null;
+  return db.prepare("SELECT id, email, role FROM admins WHERE email = ?").get(email);
 }
 
 function requireAdmin(req, res, next) {
@@ -252,16 +278,11 @@ app.post("/api/admin/login", (req, res) => {
     return;
   }
   clearAttempts(ip);
-  const id = randomBytes(32).toString("hex");
-  const expires = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
-  db.prepare("INSERT INTO sessions (id, admin_id, expires_at) VALUES (?, ?, ?)").run(id, admin.id, expires);
-  setSession(res, id, 12 * 60 * 60);
+  setSession(res, signSession(admin.email), 12 * 60 * 60);
   res.json({ admin: { id: admin.id, email: admin.email, role: admin.role } });
 });
 
 app.post("/api/admin/logout", (req, res) => {
-  const id = cookie(req, "seido_session");
-  if (id) db.prepare("DELETE FROM sessions WHERE id = ?").run(id);
   setSession(res, "", 0);
   res.json({ ok: true });
 });
@@ -611,6 +632,10 @@ app.use((error, req, res, next) => {
 });
 
 const port = Number(process.env.API_PORT) || 8787;
-app.listen(port, "127.0.0.1", () => {
-  console.log(`Seido API listening on http://127.0.0.1:${port}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(port, "127.0.0.1", () => {
+    console.log(`Seido API listening on http://127.0.0.1:${port}`);
+  });
+}
+
+export default app;
